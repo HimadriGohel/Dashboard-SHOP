@@ -1,0 +1,93 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";   
+import "./App.css"
+import axios from 'axios';
+
+function LoginPage() {
+  const [FormData, setFormData] = useState({ email: '', password: '' });
+  const [isLogin, setIsLogin] = useState(false);
+  const [error, setError] = useState("");       
+
+  const navigate = useNavigate();   
+
+ const postData = async (data) => {
+  try {
+    const response = await axios.post(
+      'http://localhost:1000/login', 
+      data,                 
+      {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+
+    console.log('Response:', response);
+
+    const result = response.data;  
+    console.log('Result:', result);
+
+    if (response.status === 200 && result.success) {
+      setIsLogin(true);
+      navigate("/dashboard");
+    } else {
+      setError(result.message || "Login failed");
+    }
+  } catch (error) {
+    console.error('Login Error:', error);
+  
+    const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
+    
+    setError(errorMessage);
+  }
+};
+  const handlechange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handlesubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    await postData(FormData);
+  };
+
+  return (
+    <div className="hello">
+      {isLogin && <div className="success">Login successfully! Redirecting...</div>}
+
+      {!isLogin && (
+        <form onSubmit={handlesubmit} className="form1">  
+          <h2>Login</h2>
+          <label>Email:</label>
+          <input 
+            type="email" 
+            name="email" 
+            value={FormData.email}
+            onChange={handlechange} 
+            required 
+          />
+          <br /><br />
+          
+          <label>Password:</label>
+          <input 
+            type="password" 
+            name="password" 
+            value={FormData.password}
+            onChange={handlechange} 
+            required 
+          />
+          <br /><br />
+
+          {error && <p style={{color: 'red'}}>{error}</p>}
+
+          <button type="submit">Login</button>
+
+          <p>Don't have an account? <a href="/signup">Signup</a></p>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export default LoginPage;
