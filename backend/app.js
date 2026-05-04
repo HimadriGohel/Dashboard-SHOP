@@ -15,9 +15,14 @@ connectDb();
 app.use(express.urlencoded({extended : true}));
 app.use(express.json());
 
-const router = require("./router/allrouter")
 
+app.use('/public', express.static('public'));
+
+
+const router = require("./router/allrouter")
+const Router1 = require("./router/productRouter")
 app.use(router);
+app.use(Router1);
 
 const port = process.env.PORT;
 

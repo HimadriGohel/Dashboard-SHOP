@@ -5,7 +5,6 @@ import Home from './Home'
 import Sidebar from './Sidebar'
 import axios from 'axios';
 
-
 function DashBoard() {
 
   const [openSidebarToggle, setOpenSidebarToggle] = useState(false);
@@ -14,6 +13,37 @@ function DashBoard() {
   const [users , setUsers] = useState([]);
   const [loading , setLoading] = useState(true);
   const [error , setError] = useState("");
+
+  const [productName , setProductName] = useState("");
+  const [productDetails, setProductDetails] = useState("");
+  const [productimage , setProductImage] = useState(null)
+
+  const [products , setProducts] = useState([]);
+
+
+  
+const fetchProducts = async () => {
+
+  try {
+
+    const response = await axios.get("http://localhost:1000/get-product");
+
+    setProducts(response.data.product); 
+
+    console.log(response);
+
+  } catch (err) {
+
+    console.log(err);
+
+  }
+
+
+};
+useEffect(() => {
+  fetchProducts();
+}, []);
+
 
 
 useEffect(() => {
@@ -48,8 +78,33 @@ useEffect(() => {
   }
 
 
+  const handleclick = async(e) =>{
 
-  // for the products
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append("productName" , productName);
+    formData.append("productDetails" , productDetails);
+    formData.append("productimages" , productimage);
+
+    try{
+      const response = await 
+      axios.post("http://localhost:1000/create-product" ,
+        formData
+      );
+
+      fetchProducts();
+      console.log(response);
+      alert("product added successfully,")
+    }
+    catch(err){
+        console.log(err);
+        alert("Error product adding ")
+    }
+  };
+
+
+ 
 
   return (
     <div className='grid-container'>
@@ -60,7 +115,6 @@ useEffect(() => {
         setActiveMenu={setActiveMenu} 
       />
 
-      {/* Main Content Area */}
       <main className="main-container">
         {activeMenu === 'dashboard' && <Home />}
         
@@ -94,19 +148,42 @@ useEffect(() => {
         {activeMenu === 'categories' && (
           <div className="page-content">
             <h1 className="page-title">Products</h1>
-              <div className='product-form'>
-            <input type='text' placeholder='Product Name' />
+            <form onSubmit={ handleclick}>
+            <div className='product-form'>
+            <input type='text' placeholder='Product Name' value={productName} 
+            onChange={(e) => setProductName(e.target.value)}/>
             <br></br>
-            <input type="text" placeholder='Product Description'/>
+            <input type="text" placeholder='Product Description' value={productDetails}
+            onChange={(e) => setProductDetails(e.target.value)}/>
             <br></br>
-             <input type="file" accept='image/*'/>
-
+             <input type="file" accept='image/*' onChange={(e) => setProductImage(e.target.files[0])}/>
              <div className='click-me'>
-             <button className='click'>Add</button>
-             <button className='click'>Delete</button>
+             <button type='submit' className='click'>Add</button>
              </div>
             </div>
+            </form>
+
+            <table border="1">
+              <thead>
+                <th>ProductName</th>
+                <th>ProductDetails</th>
+                <th>ProductImage</th>
+                <th>Action</th>
+              </thead>
+              <tbody>
+                {products.map((product) =>(
+                  <tr key={product.id}>
+                    <td>{product.productName}</td>
+                    <td>{product.productDetails}</td>
+                   <td><img src={`http://localhost:1000/public/uploads/${product.Productimage}`}alt="product" width="80"/>
+                   </td>
+                 </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        
+
         )}
         
         {activeMenu === 'settings' && (
