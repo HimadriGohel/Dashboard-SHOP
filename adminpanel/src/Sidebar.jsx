@@ -1,17 +1,32 @@
 import 
-{BsCart3, BsGrid1X2Fill, BsFillGrid3X3GapFill, BsPeopleFill, BsFillGearFill}
+{BsCart3, BsGrid1X2Fill, BsFillGrid3X3GapFill, BsPeopleFill}
  from 'react-icons/bs'
 
+ import { IoIosLogOut } from "react-icons/io";
  import "./App.css"
+import axios from 'axios';
 
 function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
 
-   const handleMenuClick = (menu) => {
-
+   const handleMenuClick = async(menu) => {
     console.log("Menu clicked:", menu);
     setActiveMenu(menu);
   
   };
+
+  const handlelogout = async()=>{
+     try{
+
+    await axios.post('http://localhost:1000/logout');
+
+    }catch(err){
+      console.log(err);
+    } finally{
+      localStorage.removeItem("token");
+      window.location.href = "/"
+    }
+
+  }
 
   return (
     <aside id="sidebar" className={openSidebarToggle ? "sidebar-responsive" : ""}>
@@ -50,12 +65,12 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
         </li>
 
            <li className='sidebar-list-item'>
-        <a href="/settings" 
+        <a href="/logout" 
      onClick={(e) => { 
        e.preventDefault(); 
-       handleMenuClick('settings'); 
+       handlelogout('logout'); 
      }}>
-          <BsFillGearFill  className="icon"/>Settings
+          <IoIosLogOut  className="icon"/>LogOut
          </a>
         </li>
       </ul>

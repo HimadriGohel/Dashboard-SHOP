@@ -27,6 +27,9 @@ function LoginPage() {
     const result = response.data;  
     console.log('Result:', result);
 
+  
+    localStorage.setItem("token",result.token)
+
     if (response.status === 200 && result.success) {
       setIsLogin(true);
       navigate("/dashboard");

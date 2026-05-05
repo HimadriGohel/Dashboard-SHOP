@@ -4,6 +4,8 @@ import Header from './Header'
 import Home from './Home'
 import Sidebar from './Sidebar'
 import axios from 'axios';
+import { HiOutlinePencilAlt } from "react-icons/hi";
+import { MdDelete } from "react-icons/md";
 
 function DashBoard() {
 
@@ -19,9 +21,19 @@ function DashBoard() {
   const [productimage , setProductImage] = useState(null)
 
   const [products , setProducts] = useState([]);
+  console.log(products);
+
+  const[ispopupopen , setIsPopupOpen] = useState(false);
+
+  const handleopenpopup = () =>{
+    setIsPopupOpen(true);
+  }
+
+  const handleclosepopup = () =>{
+    setIsPopupOpen(false);
+  }
 
 
-  
 const fetchProducts = async () => {
 
   try {
@@ -79,7 +91,6 @@ useEffect(() => {
 
 
   const handleclick = async(e) =>{
-
     e.preventDefault();
 
     const formData = new FormData();
@@ -103,8 +114,34 @@ useEffect(() => {
     }
   };
 
+    // const handleupdateproduct = async() =>{
 
- 
+    //   try{
+    //     const response = await axios.put("http://localhost:1000/update-product/:id");
+    //     console.log(response);
+
+    //   }catch(err){
+    //     console.log(err);
+    //   }
+    // }
+
+    const handledeleteproduct = async(id) =>{
+
+      console.log("sending id" , id);
+
+      try{
+        const response = await axios.delete(`http://localhost:1000/delete-product/${id}`);
+        console.log(response);
+
+      const updatedproducts = products.filter(product => product._id !== id);
+      setProducts(updatedproducts);
+    
+
+      }catch(err){
+          console.log(err);
+      }
+    }
+
 
   return (
     <div className='grid-container'>
@@ -129,6 +166,7 @@ useEffect(() => {
             <tr>
               <th>Name</th>
               <th>Email</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
@@ -136,13 +174,13 @@ useEffect(() => {
               <tr key={user.id}>
                 <td>{user.name}</td>
                 <td>{user.email}</td>
+                <td></td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-          
-          </div>
+      </div>
         )}
         
         {activeMenu === 'categories' && (
@@ -158,11 +196,10 @@ useEffect(() => {
             <br></br>
              <input type="file" accept='image/*' onChange={(e) => setProductImage(e.target.files[0])}/>
              <div className='click-me'>
-             <button type='submit' className='click'>Add</button>
+             <button type='submit' className='click'>Add</button>  
              </div>
             </div>
             </form>
-
             <table border="1">
               <thead>
                 <th>ProductName</th>
@@ -170,6 +207,7 @@ useEffect(() => {
                 <th>ProductImage</th>
                 <th>Action</th>
               </thead>
+
               <tbody>
                 {products.map((product) =>(
                   <tr key={product.id}>
@@ -177,23 +215,17 @@ useEffect(() => {
                     <td>{product.productDetails}</td>
                    <td><img src={`http://localhost:1000/public/uploads/${product.Productimage}`}alt="product" width="80"/>
                    </td>
+                   <td><HiOutlinePencilAlt style={{"width" : "50px" , "height" : "27px"}} onClick={handleopenpopup}/> <MdDelete style={{"width" : "50px" , "height" : "27px"}} onClick={() => handledeleteproduct(product._id)}/></td>
                  </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        
-
-        )}
-        
-        {activeMenu === 'settings' && (
-          <div className="page-content">
-            <h1 className="page-title">Settings</h1>
           </div>
         )}
       </main>
     </div>
   )
 }
+
 
 export default DashBoard

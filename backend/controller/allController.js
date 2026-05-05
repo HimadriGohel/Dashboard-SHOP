@@ -97,3 +97,19 @@ exports.getUsers = async (req, res) => {
 };
 
 
+exports.logoutprocess = async(req,res) =>{
+  try{
+      res.status(200).json({
+        success: true,
+        message: "successfully logged out"
+      })
+  }
+  catch(err){
+   res.status(500).json({
+    sucess: false,
+    message: "Logout failed"
+   })
+  }
+} 
+
+

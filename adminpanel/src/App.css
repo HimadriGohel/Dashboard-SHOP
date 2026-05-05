@@ -92,6 +92,12 @@ input:focus {
   box-shadow: 0 0 5px rgba(79,172,254,0.5);
 }
 
+.update{
+  color:black
+}
+.delete{
+    color:black
+}
 
 button {
   width: 100%;
