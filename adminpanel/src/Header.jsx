@@ -1,22 +1,26 @@
 import 
- {BsFillBellFill, BsFillEnvelopeFill, BsPersonCircle, BsSearch, BsJustify}
+ {BsFillBellFill, BsPersonCircle, BsJustify}
 from 'react-icons/bs'
 
 import "./App.css"
 
 function Header({OpenSidebar}) {
+
+    const userData = localStorage.getItem("user");
+    const user = userData?JSON.parse(userData):null;
+
+    
   return (
    <header className='header'>
         <div className='menu-icon'>
             <BsJustify className='icon' onClick={OpenSidebar}/>
         </div>
         <div className='header-left'>
-            <BsSearch  className='icon'/>
         </div>
         <div className='header-right'>
             <BsFillBellFill className='icon'/>
-            <BsFillEnvelopeFill className='icon'/>
             <BsPersonCircle className='icon'/>
+            <span>{user?.name}</span>
         </div>
     </header>
   )

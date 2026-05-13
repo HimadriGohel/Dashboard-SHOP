@@ -9,6 +9,10 @@ require("dotenv").config();
 
 exports.postSignup = async (req, res) => {
   try {
+
+    console.log("Full Request Body:", req.body);  
+    console.log("Password:", req.body.password);  
+
     const { name, email, password } = req.body;
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -16,7 +20,8 @@ exports.postSignup = async (req, res) => {
     await model.create({
       name,
       email,
-      password: hashedPassword
+      password: hashedPassword,
+      role: "user"
     });
 
     return res.status(200).json({
@@ -36,49 +41,51 @@ exports.postSignup = async (req, res) => {
 exports.postLogin = async (req, res) => {
 
   console.log(req.body);
-  try {
-    const { email, password } = req.body;
 
-    const user = await model.findOne({ email });
+  const { email, password } = req.body;
 
-    if (!user) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid email"
-      });
-    }
+  const user = await model.findOne({ email });
 
-    const isMatch = await bcrypt.compare(password, user.password);
-    console.log(isMatch);
-
-    if (!isMatch) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid password"
-      });
-    }
-
-    const token = jwt.sign(
-      { email: user.email },
-      process.env.JWT_SECRET,
-      { expiresIn: "1h" }
-    );
-    console.log(token);
-
-    return res.status(200).json({
-      success: true,
-      message: "Login successful",
-      token: token
-    });
-
-  } catch (error) {
-    console.log(error);
-    return res.status(500).json({
+  if (!user) {
+    return res.status(400).json({
       success: false,
-      message: "Server error"
+      message: "Invalid email"
     });
   }
-};
+
+  const isMatch = await bcrypt.compare(password, user.password);
+
+  // console.log(isMatch);
+
+  if (!isMatch) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid password"
+    });
+  }
+
+  const token = jwt.sign(
+    { email: user.email },
+    process.env.JWT_SECRET,
+    { expiresIn: "1h" }
+  );
+
+  const userRole = user.role;
+
+  return res.status(200).json({
+    success: true,
+    message: "Login successful",
+    token: token,
+    role: userRole,
+
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role
+    }
+  });
+}
 
 exports.getUsers = async (req, res) => {
 
@@ -95,6 +102,52 @@ exports.getUsers = async (req, res) => {
     return res.status(500).json({ message: "server error" });
   }
 };
+
+
+exports.deleteusers = async(req,res) =>{
+  try{
+
+    const { id } = req.params;
+    console.log("delete id:", id);
+
+    const deleteUser = await model.findByIdAndDelete(id);
+
+    if(!deleteUser){
+      return res.status(404).json({
+        message : "user not found",
+        success : false
+      })
+    }
+
+    res.status(200).json({
+      message: "delete user successfully.",
+      success : true
+    })
+
+  }catch(err){
+    res.status(500).json({
+      message: "failed to delete user",
+      sucess : false
+    })
+  }
+}
+
+
+exports.getUserCount = async(req,res) =>{
+  try{
+   const count = await model.countDocuments();
+   res.status(200).json({
+    message: "counting",
+     count : count,
+     success: true
+   })
+  }catch(err){
+    res.status(500).json({
+      sucess : false,
+      message: "counting not done"
+    })
+  }
+}
 
 
 exports.logoutprocess = async(req,res) =>{

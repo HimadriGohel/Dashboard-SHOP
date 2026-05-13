@@ -10,8 +10,14 @@ const productModel =  new mongoose.Schema({
     required : true
   },
   Productimage :{
-    type :String
+    type :String,
+    required : true
+  },
+  createdBy : {
+   type:mongoose.Types.ObjectId,
+   required: true
   }
+
 })
 
 module.exports = mongoose.model('productDetails' , productModel);

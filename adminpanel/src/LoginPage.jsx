@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "./App.css"
 import axios from 'axios';
 
+
 function LoginPage() {
   const [FormData, setFormData] = useState({ email: '', password: '' });
   const [isLogin, setIsLogin] = useState(false);
@@ -21,18 +22,30 @@ function LoginPage() {
         }
       }
     );
-
-    console.log('Response:', response);
+   console.log(data);
+    // console.log('Response:', response);
 
     const result = response.data;  
-    console.log('Result:', result);
+    // console.log('Result:', result);
 
-  
-    localStorage.setItem("token",result.token)
+    localStorage.setItem("token",result.token);
+    localStorage.setItem("user" , JSON.stringify(response.data.user));
+
+    console.log("role: " , result.user.role);
+    localStorage.setItem("role" , result.user.role);
 
     if (response.status === 200 && result.success) {
+
+       if(result.user.role === 'superadmin'){
+        navigate("/dashboard")
+       }
+       else if (result.user.role === "user"){
+        navigate("/user-dashboard");
+       }
+       else{
+        navigate("/");
+       }
       setIsLogin(true);
-      navigate("/dashboard");
     } else {
       setError(result.message || "Login failed");
     }
@@ -40,7 +53,6 @@ function LoginPage() {
     console.error('Login Error:', error);
   
     const errorMessage = error.response?.data?.message || error.message || "Something went wrong";
-    
     setError(errorMessage);
   }
 };

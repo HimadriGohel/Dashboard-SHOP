@@ -6,6 +6,7 @@ import Sidebar from './Sidebar'
 import axios from 'axios';
 import { HiOutlinePencilAlt } from "react-icons/hi";
 import { MdDelete } from "react-icons/md";
+import { useNavigate } from 'react-router-dom'
 
 function DashBoard() {
 
@@ -19,49 +20,40 @@ function DashBoard() {
   const [productName , setProductName] = useState("");
   const [productDetails, setProductDetails] = useState("");
   const [productimage , setProductImage] = useState(null)
+  const [currentimage , setCurrentImage ] = useState("");
 
   const [products , setProducts] = useState([]);
-  console.log(products);
 
-  const[ispopupopen , setIsPopupOpen] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
+  const [editId, setEditId] = useState(null);
 
-  const handleopenpopup = () =>{
-    setIsPopupOpen(true);
-  }
-
-  const handleclosepopup = () =>{
-    setIsPopupOpen(false);
-  }
+   const navigate = useNavigate();
 
 
 const fetchProducts = async () => {
-
   try {
-
     const response = await axios.get("http://localhost:1000/get-product");
-
     setProducts(response.data.product); 
-
-    console.log(response);
-
   } catch (err) {
-
     console.log(err);
-
   }
-
-
 };
+
 useEffect(() => {
   fetchProducts();
 }, []);
-
-
 
 useEffect(() => {
   const fetchUsers = async () => {
     try {
       const token = localStorage.getItem("token");
+      const role = localStorage.getItem("role");
+    
+
+
+      if(role !== "superadmin"){
+        navigate("/user-dashboard")
+      }
 
       const response = await axios.get('http://localhost:1000/get-users', {
         headers: {
@@ -69,6 +61,7 @@ useEffect(() => {
           'Authorization': `Bearer ${token}`   
         }
       });
+
       setUsers(response.data.users);  
     } catch (err) {
       console.error(err);
@@ -84,29 +77,23 @@ useEffect(() => {
   if (loading) return <p>Loading users...</p>;
   if (error) return <p style={{ color: "red" }}>{error}</p>;
 
-
   const OpenSidebar = () => {
     setOpenSidebarToggle(!openSidebarToggle);
   }
 
-
+  // ADD PRODUCT
   const handleclick = async(e) =>{
     e.preventDefault();
-
     const formData = new FormData();
     formData.append("productName" , productName);
     formData.append("productDetails" , productDetails);
     formData.append("productimages" , productimage);
 
     try{
-      const response = await 
-      axios.post("http://localhost:1000/create-product" ,
-        formData
-      );
-
+      await axios.post("http://localhost:1000/create-product" , formData);
       fetchProducts();
-      console.log(response);
-      alert("product added successfully,")
+      alert("product added successfully");
+
     }
     catch(err){
         console.log(err);
@@ -114,34 +101,70 @@ useEffect(() => {
     }
   };
 
-    // const handleupdateproduct = async() =>{
+  // OPEN POPUP
+  const handleopenpopup = (product) => {
 
-    //   try{
-    //     const response = await axios.put("http://localhost:1000/update-product/:id");
-    //     console.log(response);
+    console.log("selected product" , product);
+    setShowPopup(true);
+    setEditId(product._id);
+    setProductName(product.productName);
+    setProductDetails(product.productDetails);
+    setProductImage(null);    
+    setCurrentImage(product.Productimage || "");
+  }
 
-    //   }catch(err){
-    //     console.log(err);
-    //   }
-    // }
+  //  UPDATE PRODUCT
+  const handleupdateproduct = async (id) =>{
+    console.log("update click" , id);
+    try{
+      const formData = new FormData();
+      formData.append("productName", productName);
+      formData.append("productDetails", productDetails);
 
-    const handledeleteproduct = async(id) =>{
+      if(productimage){
+        formData.append("productimages", productimage);
+      }
 
-      console.log("sending id" , id);
+      await axios.put(`http://localhost:1000/update-product/${editId}`, formData);
 
-      try{
-        const response = await axios.delete(`http://localhost:1000/delete-product/${id}`);
-        console.log(response);
+      alert("Product updated successfully");
+      setShowPopup(false);
+      fetchProducts();
+      setProductImage(null);
+      fetchProducts();  
+
+    }catch(err){
+      console.log(err);
+    }
+  }
+
+  // DELETE product
+  const handledeleteproduct = async(id) =>{
+    try{
+      await axios.delete(`http://localhost:1000/delete-product/${id}`);
 
       const updatedproducts = products.filter(product => product._id !== id);
       setProducts(updatedproducts);
-    
 
-      }catch(err){
-          console.log(err);
-      }
+    }catch(err){
+        console.log(err);
     }
+  }
 
+
+// delete user
+const handledeleteusers = async (id) => {
+  if (!window.confirm("Are you sure you want to delete this user?")) return;
+
+  try {
+    await axios.delete(`http://localhost:1000/delete-user/${id}`);
+    setUsers(prevUsers => prevUsers.filter(user => user._id !== id));
+    alert("User deleted successfully");
+  } catch (err) {
+    console.error(err);
+    alert("Failed to delete user");
+  }
+};
 
   return (
     <div className='grid-container'>
@@ -154,9 +177,9 @@ useEffect(() => {
 
       <main className="main-container">
         {activeMenu === 'dashboard' && <Home />}
-        
         {activeMenu === 'users' && (
           <div className="page-content">
+            <div className='page-content-inner'>
             <h1 className="page-title">Users Management - Logged-in Users</h1>
             {users.length === 0 ? (
         <p>No users are currently logged in.</p>
@@ -171,57 +194,160 @@ useEffect(() => {
           </thead>
           <tbody>
             {users.map((user) => (
-              <tr key={user.id}>
+              <tr key={user._id}>
                 <td>{user.name}</td>
                 <td>{user.email}</td>
-                <td></td>
+                <td><MdDelete  style={{width:"50px", height:"27px"}}
+                onClick={() => handledeleteusers(user._id)} /> </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
       </div>
+      </div>
         )}
-        
+
         {activeMenu === 'categories' && (
           <div className="page-content">
             <h1 className="page-title">Products</h1>
+          
+            {/* ADD FORM */}
             <form onSubmit={ handleclick}>
             <div className='product-form'>
             <input type='text' placeholder='Product Name' value={productName} 
             onChange={(e) => setProductName(e.target.value)}/>
-            <br></br>
+            <br/>
             <input type="text" placeholder='Product Description' value={productDetails}
             onChange={(e) => setProductDetails(e.target.value)}/>
-            <br></br>
+            <br/>
              <input type="file" accept='image/*' onChange={(e) => setProductImage(e.target.files[0])}/>
              <div className='click-me'>
              <button type='submit' className='click'>Add</button>  
              </div>
             </div>
             </form>
+
+            {/* TABLE */}
             <table border="1">
               <thead>
-                <th>ProductName</th>
-                <th>ProductDetails</th>
-                <th>ProductImage</th>
-                <th>Action</th>
+                <tr>
+                  <th>ProductName</th>
+                  <th>ProductDetails</th>
+                  <th>ProductImage</th>
+                  <th>Action</th>
+                </tr>
               </thead>
 
               <tbody>
                 {products.map((product) =>(
-                  <tr key={product.id}>
+                  <tr key={product._id}>
                     <td>{product.productName}</td>
                     <td>{product.productDetails}</td>
-                   <td><img src={`http://localhost:1000/public/uploads/${product.Productimage}`}alt="product" width="80"/>
+                   <td>
+                     <img src={`http://localhost:1000/public/uploads/${product.Productimage}`} alt="product" width="80"/>
                    </td>
-                   <td><HiOutlinePencilAlt style={{"width" : "50px" , "height" : "27px"}} onClick={handleopenpopup}/> <MdDelete style={{"width" : "50px" , "height" : "27px"}} onClick={() => handledeleteproduct(product._id)}/></td>
+                   <td>
+                     <HiOutlinePencilAlt 
+                       style={{width:"50px", height:"27px"}} 
+                       onClick={() => handleopenpopup(product)}
+                     />
+                     <MdDelete 
+                       style={{width:"50px", height:"27px"}} 
+                       onClick={() => handledeleteproduct(product._id)}
+                     />
+                   </td>
                  </tr>
                 ))}
               </tbody>
             </table>
+
+        
+{/* POPUP */}
+{showPopup && (
+  <div className="popup-overlay">
+    <div className="popup-box">
+      <h2>Edit Product</h2>
+
+      <input
+        type="text"
+        value={productName}
+        onChange={(e) => setProductName(e.target.value)}
+        placeholder="Product Name"
+      />
+
+      <input
+        type="text"
+        value={productDetails}
+        onChange={(e) => setProductDetails(e.target.value)}
+        placeholder="Product Details"
+      />
+
+      {/* Current Image */}
+      {currentimage && (
+        <p style={{ margin: "8px 0 5px 0", color: "#444", fontSize: "14px" }}>
+          <strong>Current Image:</strong> {currentimage}
+        </p>
+      )}
+
+      {/* New Image Upload */}
+      <label style={{ marginTop: "8px", display: "block", fontWeight: "bold" }}>
+        New Image:
+      </label>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "15px" }}>
+        <input
+          type="file"
+          accept="image/*"
+          id="fileInput"
+          onChange={(e) => setProductImage(e.target.files[0])}
+          style={{ display: "none" }}
+        />
+        
+        <button 
+          type="button"
+          onClick={() => document.getElementById('fileInput').click()}
+          style={{
+            padding: "10px 15px",
+            background: "#f0f0f0",
+            border: "1px solid #ccc",
+            borderRadius: "6px",
+            cursor: "pointer",
+            flex: 1
+          }}
+        >
+          Choose File
+        </button>
+
+        {productimage && (
+          <span style={{ color: "green", fontWeight: "bold", fontSize: "14px" }}>
+            Selected: {productimage.name}
+          </span>
+        )}
+      </div>
+
+      <div style={{ marginTop: "10px", display: "flex", gap: "10px" }}>
+        <button onClick={handleupdateproduct} style={{ flex: 1 }}>
+          Update
+        </button>
+        <button 
+          onClick={() => {
+            setShowPopup(false);
+            setProductImage(null);
+          }} 
+          style={{ flex: 1 }}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+  
+)}
+
           </div>
         )}
+
       </main>
     </div>
   )

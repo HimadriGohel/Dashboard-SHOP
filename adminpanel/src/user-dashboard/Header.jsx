@@ -1,0 +1,28 @@
+import 
+ { BsPersonCircle, BsJustify}
+from 'react-icons/bs'
+
+import "./App.css"
+
+function Header({OpenSidebar}) {
+
+    const userData = localStorage.getItem("user");
+    const user = userData?JSON.parse(userData):null;
+
+    
+  return (
+   <header className='header'>
+        <div className='menu-icon'>
+            <BsJustify className='icon' onClick={OpenSidebar}/>
+        </div>
+        <div className='header-left'>
+        </div>
+        <div className='header-right'>
+            <BsPersonCircle className='icon'/>
+            <span>{user?.name}</span>
+        </div>
+    </header>
+  )
+}
+
+export default Header

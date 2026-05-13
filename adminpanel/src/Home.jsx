@@ -6,7 +6,36 @@ import
  { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } 
  from 'recharts';
 
+ import { useEffect, useState } from 'react';
+ import axios from 'axios';
+
 function Home() {
+
+const[productcount , setProductCount] = useState(0);
+ const[usercount , setUserCount] = useState(0);
+
+
+  const fetchCounts = async () => {
+    try {
+    const productRes = await axios.get("http://localhost:1000/getproduct/count");
+
+    const userRes = await axios.get("http://localhost:1000/getuser/count");
+    
+    setProductCount(productRes.data.count);
+    console.log(productRes.data);
+    setUserCount(userRes.data.count);
+    console.log(userRes.data);
+    }
+    catch(err){
+       console.log(err);
+    }
+  };
+
+    useEffect(() =>{
+    fetchCounts();
+  }, []);
+
+
 
   const data = [
         {
@@ -66,28 +95,14 @@ function Home() {
                     <h3>PRODUCTS</h3>
                     <BsFillArchiveFill className='card_icon'/>
                 </div>
-                <h1>300</h1>
-            </div>
-            <div className='card'>
-                <div className='card-inner'>
-                    <h3>CATEGORIES</h3>
-                    <BsFillGrid3X3GapFill className='card_icon'/>
-                </div>
-                <h1>12</h1>
+                <h1>{productcount}</h1>
             </div>
             <div className='card'>
                 <div className='card-inner'>
                     <h3>CUSTOMERS</h3>
                     <BsPeopleFill className='card_icon'/>
                 </div>
-                <h1>33</h1>
-            </div>
-            <div className='card'>
-                <div className='card-inner'>
-                    <h3>ALERTS</h3>
-                    <BsFillBellFill className='card_icon'/>
-                </div>
-                <h1>42</h1>
+                <h1>{usercount}</h1>
             </div>
         </div>
 

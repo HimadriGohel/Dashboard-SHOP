@@ -21,8 +21,10 @@ app.use('/public', express.static('public'));
 
 const router = require("./router/allrouter")
 const Router1 = require("./router/productRouter")
+const userRouter = require("./router/userRoutes")
 app.use(router);
 app.use(Router1);
+app.use(userRouter);
 
 const port = process.env.PORT;
 

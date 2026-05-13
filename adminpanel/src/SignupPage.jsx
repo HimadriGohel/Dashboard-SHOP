@@ -1,67 +1,105 @@
-
 import { useState } from 'react';
-import "./App.css"
 import axios from 'axios';
-function SignupPage(){
+import { useNavigate } from 'react-router-dom';   // ← Add this
+import "./App.css";
 
-const [FormData, setFormData] = useState({name: '', email: '', password: ''});
-const [isSignedUp, setIsSignedUp] = useState(false);
+function SignupPage() {
+  
+  const navigate = useNavigate();   // ← Add this
 
-const postData = async (data) => {
-  try {
-    const response = await axios.post('http://localhost:1000/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    const result = await response.json();
-    console.log(result);
-  } catch (error) {
-    console.error('Error:', error);
-  }
-};
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    
+  });
 
+  const [isSignedUp, setIsSignedUp] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-const handlechange = (e) =>{
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    setError('');
+  };
 
-  const {name , value} = e.target;
-  setFormData(prev => ({ ...prev, [name]: value }));
-}
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-const handlesubmit = async(e) =>{
-  e.preventDefault();
-  try{
-    await postData(FormData);
-    setIsSignedUp(true);
-   console.log('userdata' , FormData);
-  }
-   catch(error){
-    console.log(error)
-   }
-}
+    if (!formData.name || !formData.email || !formData.password) {
+      setError("All fields are required");
+      return;
+    }
 
-  return(
+    setLoading(true);
+    setError('');
 
+    try {
+      const response = await axios.post('http://localhost:1000/signup', formData);
+      
+      console.log('Signup Success:', response.data);
+      alert("signup sucessfully");
+      setIsSignedUp(true);
+      
+      setTimeout(() => {
+        navigate('/');     
+      }, 1500);
+
+    } catch (err) {
+      console.error('Signup Error:', err);
+      setError(err.response?.data?.message || "Signup failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
     <div className='hello'>
-      {isSignedUp && <div className="success">Signup successfully</div>}
-      {!isSignedUp && (
-      <form onSubmit={handlesubmit} className='form1'>
-      <h2>Enter Your Details:</h2>
-      <label>Name:</label>
-      <input type="type" placeholder="Name" onChange={handlechange} name='name'/>
-      <br></br> <br></br>
-      <label>Email:</label>
-      <input type="email" placeholder="Email" onChange={handlechange} name='email'/>
-      <br></br> <br></br>
-      <label>password:</label>
-      <input type="password" placeholder="Password" onChange={handlechange} name='password'/>
-      <br></br> <br></br>
-      <button type="submit">Signup</button>
-      </form>
-     )}
-    </div>
+        <form onSubmit={handleSubmit} className='form1'>
+          <h2>Enter Your Details</h2>
 
-  )
+          {error && <p className="error">{error}</p>}
+
+          <label>Name:</label>
+          <input 
+            type="text" 
+            placeholder="Enter your name" 
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
+          <br /><br />
+
+          <label>Email:</label>
+          <input 
+            type="email" 
+            placeholder="Enter your email" 
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
+          <br /><br />
+
+          <label>Password:</label>
+          <input 
+            type="password" 
+            placeholder="Enter password" 
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
+            required
+          />
+          <br /><br />
+
+          <button type="submit" disabled={loading}>
+            {loading ? "Signing up..." : "Signup"}
+          </button>
+        </form>
+    </div>
+  );
 }
 
 export default SignupPage;

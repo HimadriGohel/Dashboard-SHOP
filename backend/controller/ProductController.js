@@ -3,15 +3,17 @@ const productmodel = require("../model/productModel");
 exports.postproduct = async (req, res) => {
   try {
 
-    console.log("body:", req.body);
-    console.log("file:", req.file);
+    // console.log("body:", req.body);
+    // console.log("file:", req.file);
 
-    const { productName, productDetails } = req.body || {};
+
+    const { productName, productDetails, createdBy } = req.body || {};
 
     const newProduct = await productmodel.create({
       productName,
       productDetails,
-      Productimage: req.file ? req.file.originalname : null
+      Productimage: req.file ? req.file.originalname : null,
+      createdBy
     });
 
     res.status(201).json({
@@ -42,40 +44,53 @@ exports.getproduct = async(req,res) =>{
   }
 }
 
-exports.updateproduct = async(req,res) =>{
-  try{
-    const { id }= req.params;
-    const body = req.body;
+exports.updateproduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    console.log("ID:", id);
+    console.log("BODY:", req.body);
+    console.log("FILE:", req.file);
+
+    const updateData = {
+      productName: req.body.productName,
+      productDetails: req.body.productDetails,
+    };
+
+    // if image uploaded
+    if (req.file) {
+      updateData.Productimage = req.file.filename;
+    }
 
     const updateproduct = await productmodel.findByIdAndUpdate(
       id,
+      { $set: updateData },
       {
-        $set : body
-      },
-      {
-      new: true,
-      runValidators : true
+        returnDocument: "after", 
+        runValidators: true
       }
     );
 
-    if(!updateproduct){
-      res.status(404).json({
+    if (!updateproduct) {
+      return res.status(404).json({
         message: "product not found",
-        sucess : false
-      })
+        success: false
+      });
     }
 
     res.status(200).json({
-      message: "product update sucessfully",
-      data : updateproduct
-    })
-  }catch(err){
+      message: "product updated successfully",
+      data: updateproduct
+    });
+
+  } catch (err) {
     console.log(err);
     res.status(500).json({
       message: "failed to update product"
-    })
+    });
   }
-}
+};
+
 
 exports.deleteproduct = async (req, res) => {
   try {
@@ -107,3 +122,41 @@ exports.deleteproduct = async (req, res) => {
     });
   }
 };
+
+
+exports.getProductCount = async(req,res) =>{
+  try{
+   const count = await productmodel.countDocuments();
+   res.status(200).json({
+    message: "counting product",
+    count : count,
+    sucess : true
+
+   })
+  }catch(err){
+   res.status(500).json({
+    message: "not counting product",
+    sucess : false
+   })
+  }
+}
+
+exports.getproductdashboard1 = async(req,res) =>{
+  try{
+
+    const userId = req.params.id;
+    const product = await productmodel.find({
+      createdBy : userId
+    });
+    res.status(200).json({
+      message : "hello",
+      product
+    })
+  }
+  catch(err){
+  console.log(error);
+  return res.status(500).json({ message: "server error" });
+  }
+}
+
+

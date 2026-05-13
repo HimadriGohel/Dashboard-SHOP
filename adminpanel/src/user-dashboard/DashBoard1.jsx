@@ -1,0 +1,276 @@
+import { useEffect, useState } from 'react'
+import './App.css'
+import Header from './Header'
+import Home from './Home'
+import Sidebar from './Sidebar'
+import axios from 'axios';
+import { HiOutlinePencilAlt } from "react-icons/hi";
+import { MdDelete } from "react-icons/md";
+
+function Dashboard1() {
+
+  const [openSidebarToggle, setOpenSidebarToggle] = useState(false);
+  const [activeMenu, setActiveMenu] = useState('dashboard');
+  const [productName , setProductName] = useState("");
+  const [productDetails, setProductDetails] = useState("");
+  const [productimage , setProductImage] = useState(null)
+  const [currentimage , setCurrentImage ] = useState("");
+  const [products , setProducts] = useState([]);
+  const [showPopup, setShowPopup] = useState(false);
+  const [editId, setEditId] = useState(null);
+
+const fetchProducts = async () => {
+  try {
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    const id = user.id;
+
+    const response = await axios.get(`http://localhost:1000/get-product/${id}`);
+    setProducts(response.data.product); 
+
+    
+  } catch (err) {
+    console.log(err);
+  }
+};
+
+useEffect(() => {
+  fetchProducts();
+}, []);
+
+
+  const OpenSidebar = () => {
+    setOpenSidebarToggle(!openSidebarToggle);
+  }
+
+  // ADD PRODUCT
+  const handleclick = async(e) =>{
+    e.preventDefault();
+    const user = JSON.parse(localStorage.getItem("user"));
+    const id = user.id;
+    console.log("User ID:", id);
+ 
+
+    const formData = new FormData();
+    formData.append("productName" , productName);
+    formData.append("productDetails" , productDetails);
+    formData.append("productimages" , productimage);
+    formData.append("createdBy" , id)
+
+    try{
+      await axios.post("http://localhost:1000/create-product" , formData);
+      fetchProducts();
+      alert("product added successfully");
+
+    }
+    catch(err){
+        console.log(err);
+        alert("Error product adding ")
+    }
+  };
+
+  // OPEN POPUP
+  const handleopenpopup = (product) => {
+
+    console.log("selected product" , product);
+    setShowPopup(true);
+    setEditId(product._id);
+    setProductName(product.productName);
+    setProductDetails(product.productDetails);
+    setProductImage(null);    
+    setCurrentImage(product.Productimage || "");
+  }
+
+  //  UPDATE PRODUCT
+  const handleupdateproduct = async (id) =>{
+    console.log("update click" , id);
+    try{
+      const formData = new FormData();
+      formData.append("productName", productName);
+      formData.append("productDetails", productDetails);
+
+      if(productimage){
+        formData.append("productimages", productimage);
+      }
+
+      await axios.put(`http://localhost:1000/update-product/${editId}`, formData);
+
+      alert("Product updated successfully");
+      setShowPopup(false);
+      fetchProducts();
+      setProductImage(null);
+      fetchProducts();  
+
+    }catch(err){
+      console.log(err);
+    }
+  }
+
+  // DELETE product
+  const handledeleteproduct = async(id) =>{
+    try{
+      await axios.delete(`http://localhost:1000/delete-product/${id}`);
+
+      const updatedproducts = products.filter(product => product._id !== id);
+      setProducts(updatedproducts);
+
+    }catch(err){
+        console.log(err);
+    }
+  }
+
+
+  return (
+    <div className='grid-container'>
+      <Header OpenSidebar={OpenSidebar} />
+      <Sidebar 
+        openSidebarToggle={openSidebarToggle} 
+        OpenSidebar={OpenSidebar} 
+        setActiveMenu={setActiveMenu} 
+      />
+
+      <main className="main-container">
+        {activeMenu === 'dashboard1' && <Home />}
+        {activeMenu === 'categories' && (
+          <div className="page-content">
+            <h1 className="page-title">Products</h1>
+
+            {/* ADD FORM */}
+            <form onSubmit={ handleclick}>
+            <div className='product-form'>
+            <input type='text' placeholder='Product Name' value={productName} 
+            onChange={(e) => setProductName(e.target.value)}/>
+            <br/>
+            <input type="text" placeholder='Product Description' value={productDetails}
+            onChange={(e) => setProductDetails(e.target.value)}/>
+            <br/>
+             <input type="file" accept='image/*' onChange={(e) => setProductImage(e.target.files[0])}/>
+             <div className='click-me'>
+             <button type='submit' className='click'>Add</button>  
+             </div>
+            </div>
+            </form>
+
+            {/* TABLE */}
+            <table border="1">
+              <thead>
+                <tr>
+                  <th>ProductName</th>
+                  <th>ProductDetails</th>
+                  <th>ProductImage</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {products.map((product) =>(
+                  <tr key={product._id}>
+                    <td>{product.productName}</td>
+                    <td>{product.productDetails}</td>
+                   <td>
+                     <img src={`http://localhost:1000/public/uploads/${product.Productimage}`} alt="product" width="80"/>
+                   </td>
+                   <td>
+                     <HiOutlinePencilAlt 
+                       style={{width:"50px", height:"27px"}} 
+                       onClick={() => handleopenpopup(product)}
+                     />
+                     <MdDelete 
+                       style={{width:"50px", height:"27px"}} 
+                       onClick={() => handledeleteproduct(product._id)}
+                     />
+                   </td>
+                 </tr>
+                ))}
+              </tbody>
+            </table>
+
+        
+{/* POPUP */}
+{showPopup && (
+  <div className="popup-overlay">
+    <div className="popup-box">
+      <h2>Edit Product</h2>
+
+      <input
+        type="text"
+        value={productName}
+        onChange={(e) => setProductName(e.target.value)}
+        placeholder="Product Name"
+      />
+
+      <input
+        type="text"
+        value={productDetails}
+        onChange={(e) => setProductDetails(e.target.value)}
+        placeholder="Product Details"
+      />
+
+      {/* Current Image */}
+      {currentimage && (
+        <p style={{ margin: "8px 0 5px 0", color: "#444", fontSize: "14px" }}>
+          <strong>Current Image:</strong> {currentimage}
+        </p>
+      )}
+
+      {/* New Image Upload */}
+      <label style={{ marginTop: "8px", display: "block", fontWeight: "bold" }}>
+        New Image:
+      </label>
+
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "15px" }}>
+        <input
+          type="file"
+          accept="image/*"
+          id="fileInput"
+          onChange={(e) => setProductImage(e.target.files[0])}
+          style={{ display: "none" }}
+        />
+        
+        <button 
+          type="button"
+          onClick={() => document.getElementById('fileInput').click()}
+          style={{
+            padding: "10px 15px",
+            background: "#f0f0f0",
+            border: "1px solid #ccc",
+            borderRadius: "6px",
+            cursor: "pointer",
+            flex: 1
+          }}
+        >
+          Choose File
+        </button>
+
+        {productimage && (
+          <span style={{ color: "green", fontWeight: "bold", fontSize: "14px" }}>
+            Selected: {productimage.name}
+          </span>
+        )}
+      </div>
+
+      <div style={{ marginTop: "10px", display: "flex", gap: "10px" }}>
+        <button onClick={handleupdateproduct} style={{ flex: 1 }}>
+          Update
+        </button>
+        <button 
+          onClick={() => {
+            setShowPopup(false);
+            setProductImage(null);
+          }} 
+          style={{ flex: 1 }}
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}
+
+export default Dashboard1

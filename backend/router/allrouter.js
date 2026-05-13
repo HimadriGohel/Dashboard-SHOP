@@ -9,6 +9,10 @@ router.post("/login", controller.postLogin);
 
 router.get("/get-users" , controller.getUsers);
 
-router.post("/logout" , controller.logoutprocess)
+router.delete("/delete-user/:id" , controller.deleteusers);
+
+router.post("/logout" , controller.logoutprocess);
+
+router.get("/getuser/count" , controller.getUserCount)
 
 module.exports = router;

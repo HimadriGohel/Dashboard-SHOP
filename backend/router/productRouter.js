@@ -9,8 +9,12 @@ router1.post("/create-product", uploads.single('productimages') , productControl
 
 router1.get("/get-product" , productController.getproduct);
 
-router1.put("/update-product/:id" , productController.updateproduct);
+router1.put("/update-product/:id" , uploads.single('productimages'), productController.updateproduct);
 
 router1.delete("/delete-product/:id" , productController.deleteproduct);
+
+router1.get("/getproduct/count" , productController.getProductCount);
+
+router1.get("/get-product/:id" , productController.getproductdashboard1);
 
 module.exports = router1;
