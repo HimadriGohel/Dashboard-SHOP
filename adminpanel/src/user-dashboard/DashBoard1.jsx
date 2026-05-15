@@ -28,7 +28,6 @@ const fetchProducts = async () => {
     const response = await axios.get(`http://localhost:1000/get-product/${id}`);
     setProducts(response.data.product); 
 
-    
   } catch (err) {
     console.log(err);
   }
@@ -72,7 +71,7 @@ useEffect(() => {
   // OPEN POPUP
   const handleopenpopup = (product) => {
 
-    console.log("selected product" , product);
+    // console.log("selected product" , product);
     setShowPopup(true);
     setEditId(product._id);
     setProductName(product.productName);
@@ -151,39 +150,29 @@ useEffect(() => {
             </div>
             </form>
 
-            {/* TABLE */}
-            <table border="1">
-              <thead>
-                <tr>
-                  <th>ProductName</th>
-                  <th>ProductDetails</th>
-                  <th>ProductImage</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {products.map((product) =>(
-                  <tr key={product._id}>
-                    <td>{product.productName}</td>
-                    <td>{product.productDetails}</td>
-                   <td>
-                     <img src={`http://localhost:1000/public/uploads/${product.Productimage}`} alt="product" width="80"/>
-                   </td>
-                   <td>
-                     <HiOutlinePencilAlt 
-                       style={{width:"50px", height:"27px"}} 
-                       onClick={() => handleopenpopup(product)}
-                     />
-                     <MdDelete 
-                       style={{width:"50px", height:"27px"}} 
-                       onClick={() => handledeleteproduct(product._id)}
-                     />
-                   </td>
-                 </tr>
-                ))}
-              </tbody>
-            </table>
+            {/* PRODUCT GRID */}
+            <div className="product-grid">
+              {products.map((product) => (
+                <div className="product-card" key={product._id}>
+                  <div className="product-card-img-wrapper">
+                    <img src={`http://localhost:1000/public/uploads/${product.Productimage}`} alt={product.productName} />
+                  </div>
+                  <div className="product-card-content">
+                    <h3 className="product-card-title">{product.productName}</h3>
+                    <p className="product-card-desc">{product.productDetails}</p>
+                    
+                    <div className="product-card-actions">
+                      <button className="card-action-btn edit" onClick={() => handleopenpopup(product)}>
+                        <HiOutlinePencilAlt className="btn-icon" /> Update
+                      </button>
+                      <button className="card-action-btn delete" onClick={() => handledeleteproduct(product._id)} title="Delete Product">
+                        <MdDelete className="btn-icon" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
 
         
 {/* POPUP */}

@@ -39,8 +39,15 @@ function SignupPage() {
       const response = await axios.post('http://localhost:1000/signup', formData);
       
       console.log('Signup Success:', response.data);
-      alert("signup sucessfully");
+      // alert("signup sucessfully");
       setIsSignedUp(true);
+
+      await axios.post('http://localhost:1000/send-welcome' , {
+        email : formData.email,
+        name: formData.name
+      });
+
+      alert(" SIGNUP SUCCESSFULLY PLEASE CHECK YOUR EMAIL");
       
       setTimeout(() => {
         navigate('/');     

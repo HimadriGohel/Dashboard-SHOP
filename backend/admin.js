@@ -31,7 +31,7 @@ async function createSuperAdmin() {
     });
 
     await superAdmin.save();
-    console.log(` Superadmin created: ${SUPERADMIN_EMAIL}`);
+    console.log(`Superadmin created: ${SUPERADMIN_EMAIL}`);
   } catch (err) {
     console.error(" Error creating superadmin:", err.message);
   } finally {

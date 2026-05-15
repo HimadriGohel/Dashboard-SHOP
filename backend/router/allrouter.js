@@ -6,8 +6,9 @@ const controller = require("../controller/allController");
 router.post("/signup", controller.postSignup);
 router.post("/login", controller.postLogin);
 
-
 router.get("/get-users" , controller.getUsers);
+
+router.put("/update-user/:id" , controller.updateusers);
 
 router.delete("/delete-user/:id" , controller.deleteusers);
 

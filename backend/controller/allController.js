@@ -103,6 +103,48 @@ exports.getUsers = async (req, res) => {
   }
 };
 
+exports.updateusers = async(req,res) =>{
+  try{
+
+    const  { id } = req.params;
+    console.log("id:" , id);
+    
+    const updateData = {
+     name : req.body.name,
+     email : req.body.email
+    }
+
+
+    const updateuser = await model.findByIdAndUpdate(
+      id,
+      {$set :updateData },
+      {
+         new : true,
+        runValidators: true
+      }
+    );
+
+    if (!updateuser) {
+      return res.status(404).json({
+        message: "user not found",
+        success: false
+      });
+    }
+     res.status(200).json({
+      message: "user update sucessfully",
+      success : true
+     })
+
+  }catch(err){
+
+    res.status(500).json({
+      message : "user update failed",
+      success : false
+    })
+
+  }
+}
+
 
 exports.deleteusers = async(req,res) =>{
   try{
@@ -164,5 +206,3 @@ exports.logoutprocess = async(req,res) =>{
    })
   }
 } 
-
-

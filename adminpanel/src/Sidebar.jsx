@@ -3,7 +3,6 @@ import
  from 'react-icons/bs'
 
  import { IoIosLogOut } from "react-icons/io";
- import { CgMenu } from "react-icons/cg";
  import "./App.css"
 import axios from 'axios';
 
@@ -30,8 +29,7 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
     <aside id="sidebar" className={openSidebarToggle ? "sidebar-responsive" : ""}>
       <div className="sidebar-title">
         <div className="sidebar-brand">
-         <BsCart3 className = "icon_header"/> SHOP &nbsp; &nbsp; &nbsp; &nbsp;  &nbsp;  &nbsp; &nbsp; 
-         <CgMenu />
+         <BsCart3 className = "icon_header"/>SHOP
         </div>
         <span className='icon close_icon' onClick={OpenSidebar}>X</span>
       </div>

@@ -5,10 +5,22 @@ import DashBoard from "./DashBoard"
 import Login from "./LoginPage"
 import Signup from "./SignupPage"
 import DashBoard1 from '../src/user-dashboard/DashBoard1'
+import { useEffect } from 'react'
+
+import {requestNotificationPermission,listenForegroundNotification,
+} from './notification';
 
 function App() {
 
+  useEffect(() =>{
+    requestNotificationPermission();
+     listenForegroundNotification();
+
+  }, []);
+
   return (
+
+    
     <Routes>
 
       <Route path="/" element={<Login />} />
@@ -24,6 +36,7 @@ function App() {
       <Route path="/user-dashboard" element={<DashBoard1 />} />
 
     </Routes>
+
   )
 }
 

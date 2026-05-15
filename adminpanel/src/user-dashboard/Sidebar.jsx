@@ -1,6 +1,5 @@
-import { BsCart3, BsFillGrid3X3GapFill } from 'react-icons/bs';
+import { BsCart3, BsFillGrid3X3GapFill,} from 'react-icons/bs';
 import { IoIosLogOut } from "react-icons/io";
-import { CgMenu } from "react-icons/cg";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -47,7 +46,6 @@ function Sidebar({ openSidebarToggle, OpenSidebar, setActiveMenu }) {
       <div className="sidebar-title">
         <div className="sidebar-brand">
           <BsCart3 className="icon_header" /> SHOP
-          <CgMenu />
         </div>
         <span className='icon close_icon' onClick={OpenSidebar}>X</span>
       </div>

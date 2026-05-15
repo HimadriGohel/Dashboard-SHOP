@@ -2,9 +2,12 @@ import
  {BsFillBellFill, BsPersonCircle, BsJustify}
 from 'react-icons/bs'
 
+import { IoSunnyOutline } from "react-icons/io5";
+
 import "./App.css"
 
 function Header({OpenSidebar}) {
+
 
     const userData = localStorage.getItem("user");
     const user = userData?JSON.parse(userData):null;
@@ -18,8 +21,10 @@ function Header({OpenSidebar}) {
         <div className='header-left'>
         </div>
         <div className='header-right'>
+             <IoSunnyOutline className='icon'/>
             <BsFillBellFill className='icon'/>
             <BsPersonCircle className='icon'/>
+
             <span>{user?.name}</span>
         </div>
     </header>

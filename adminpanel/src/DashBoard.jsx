@@ -22,6 +22,14 @@ function DashBoard() {
   const [productimage , setProductImage] = useState(null)
   const [currentimage , setCurrentImage ] = useState("");
 
+  //update user
+  
+  const [username, setUserName] = useState("");
+ const [useremail, SetUserEmail] = useState("");
+
+ const [showUserPopup , setShowuserPopup] = useState(false);
+ const [editUserId , setEditUserId] = useState(null);
+
   const [products , setProducts] = useState([]);
 
   const [showPopup, setShowPopup] = useState(false);
@@ -48,9 +56,7 @@ useEffect(() => {
     try {
       const token = localStorage.getItem("token");
       const role = localStorage.getItem("role");
-    
-
-
+  
       if(role !== "superadmin"){
         navigate("/user-dashboard")
       }
@@ -151,6 +157,49 @@ useEffect(() => {
     }
   }
 
+  //user edit popup
+  const handleOpenuserPopup = (user) =>{
+
+    console.log(user);
+    setShowuserPopup(true);
+    setEditUserId(user._id);
+    setUserName(user.name);
+    SetUserEmail(user.email);
+  }
+
+const handleUpdateUser = async () => {
+
+  try{
+
+    await axios.put(
+      `http://localhost:1000/update-user/${editUserId}`,
+      {
+        name: username,
+        email: useremail
+      }
+    );
+
+    alert("User updated successfully");
+
+    setUsers(prevUsers =>
+      prevUsers.map(user =>
+        user._id === editUserId
+          ? { ...user, name: username, email: useremail }
+          : user
+      )
+    );
+
+    setShowuserPopup(false);
+
+  }catch(err){
+
+    console.log(err);
+
+    alert("User update failed");
+
+  }
+}
+
 
 // delete user
 const handledeleteusers = async (id) => {
@@ -177,36 +226,128 @@ const handledeleteusers = async (id) => {
 
       <main className="main-container">
         {activeMenu === 'dashboard' && <Home />}
-        {activeMenu === 'users' && (
-          <div className="page-content">
-            <div className='page-content-inner'>
-            <h1 className="page-title">Users Management - Logged-in Users</h1>
-            {users.length === 0 ? (
+      {/* USERS SECTION */}
+
+{activeMenu === 'users' && (
+
+  <div className="page-content">
+
+    <div className='page-content-inner'>
+
+      <h1 className="page-title">
+        Users Management - Logged-in Users
+      </h1>
+
+      {users.length === 0 ? (
+
         <p>No users are currently logged in.</p>
+
       ) : (
-       <table border="1" cellPadding="8">
+
+        <table>
+
           <thead>
+
             <tr>
               <th>Name</th>
               <th>Email</th>
               <th>Action</th>
             </tr>
+
           </thead>
+
           <tbody>
+
             {users.map((user) => (
+
               <tr key={user._id}>
+
                 <td>{user.name}</td>
+
                 <td>{user.email}</td>
-                <td><MdDelete  style={{width:"50px", height:"27px"}}
-                onClick={() => handledeleteusers(user._id)} /> </td>
+
+                <td className="actions-cell">
+                  <span className="action-btn edit-btn" onClick={() => handleOpenuserPopup(user)}>
+                    <HiOutlinePencilAlt style={{ width:"20px", height:"20px" }} />
+                  </span>
+                  <span className="action-btn delete-btn" onClick={() => handledeleteusers(user._id)}>
+                    <MdDelete style={{ width:"20px", height:"20px" }} />
+                  </span>
+                </td>
+
+
+
               </tr>
+
             ))}
+
           </tbody>
+
         </table>
+
       )}
-      </div>
-      </div>
-        )}
+
+      {/* USER UPDATE POPUP */}
+
+      {showUserPopup && (
+
+        <div className="popup-overlay">
+
+          <div className="popup-box">
+
+            <h2>Update User</h2>
+
+            <input
+              type="text"
+              placeholder="Enter Name"
+              value={username}
+              onChange={(e) => setUserName(e.target.value)}
+            />
+
+            <br /><br />
+
+            <input
+              type="email"
+              placeholder="Enter Email"
+              value={useremail}
+              onChange={(e) => SetUserEmail(e.target.value)}
+            />
+
+            <div
+              style={{
+                marginTop:"20px",
+                display:"flex",
+                gap:"10px"
+              }}
+            >
+
+              <button
+                onClick={handleUpdateUser}
+                style={{flex:1}}
+              >
+                Update
+              </button>
+
+              <button
+                onClick={() => setShowuserPopup(false)}
+                style={{flex:1}}
+              >
+                Cancel
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
+
+    </div>
+
+  </div>
+
+)}
 
         {activeMenu === 'categories' && (
           <div className="page-content">
@@ -228,39 +369,29 @@ const handledeleteusers = async (id) => {
             </div>
             </form>
 
-            {/* TABLE */}
-            <table border="1">
-              <thead>
-                <tr>
-                  <th>ProductName</th>
-                  <th>ProductDetails</th>
-                  <th>ProductImage</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {products.map((product) =>(
-                  <tr key={product._id}>
-                    <td>{product.productName}</td>
-                    <td>{product.productDetails}</td>
-                   <td>
-                     <img src={`http://localhost:1000/public/uploads/${product.Productimage}`} alt="product" width="80"/>
-                   </td>
-                   <td>
-                     <HiOutlinePencilAlt 
-                       style={{width:"50px", height:"27px"}} 
-                       onClick={() => handleopenpopup(product)}
-                     />
-                     <MdDelete 
-                       style={{width:"50px", height:"27px"}} 
-                       onClick={() => handledeleteproduct(product._id)}
-                     />
-                   </td>
-                 </tr>
-                ))}
-              </tbody>
-            </table>
+            {/* PRODUCT GRID */}
+            <div className="product-grid">
+              {products.map((product) => (
+                <div className="product-card" key={product._id}>
+                  <div className="product-card-img-wrapper">
+                    <img src={`http://localhost:1000/public/uploads/${product.Productimage}`} alt={product.productName} />
+                  </div>
+                  <div className="product-card-content">
+                    <h3 className="product-card-title">{product.productName}</h3>
+                    <p className="product-card-desc">{product.productDetails}</p>
+                    
+                    <div className="product-card-actions">
+                      <button className="card-action-btn edit" onClick={() => handleopenpopup(product)}>
+                        <HiOutlinePencilAlt className="btn-icon" /> Update
+                      </button>
+                      <button className="card-action-btn delete" onClick={() => handledeleteproduct(product._id)} title="Delete Product">
+                        <MdDelete className="btn-icon" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
 
         
 {/* POPUP */}
@@ -347,7 +478,6 @@ const handledeleteusers = async (id) => {
 
           </div>
         )}
-
       </main>
     </div>
   )
