@@ -16,7 +16,14 @@ const signupModel = new mongoose.Schema({
   role:{
   type: String,
   default: "user"
-  }
+  },
+    resetToken:{
+    type : String
+    },
+    
+    resetTokenExpire:{
+    type: Date
+     }
 });
 
 module.exports = mongoose.model('Signup' , signupModel);

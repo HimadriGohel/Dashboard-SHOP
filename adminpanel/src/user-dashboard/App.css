@@ -171,8 +171,7 @@ button:disabled {
 /* Header */
 .header {
   grid-area: header;
-  background-color: rgba(17, 24, 39, 0.8);
-  backdrop-filter: blur(10px);
+  background-color: var(--surface-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -207,7 +206,7 @@ button:disabled {
 }
 
 .sidebar-title > span { display: none; }
-.sidebar-brand { font-size: 22px; font-weight: 700; color: white; display: flex; align-items: center;}
+.sidebar-brand { font-size: 22px; font-weight: 700; color: var(--primary-color); display: flex; align-items: center;}
 
 .sidebar-list { padding: 0; list-style-type: none; }
 .sidebar-list-item { padding: 16px 30px; font-size: 16px; transition: var(--transition); }
@@ -567,5 +566,27 @@ td img { border-radius: 6px; object-fit: cover; border: 1px solid #334155; }
   .click { width: 100%; }
   th, td { padding: 10px; }
   table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+/* Light Theme Specific Overrides for Table and Product Card */
+.light-theme table {
+  background-color: #ffffff;
+}
+.light-theme th {
+  background-color: #ffffff;
+  color: #000000;
+}
+.light-theme td {
+  color: #000000;
+}
+.light-theme .product-card {
+  background-color: #ffffff;
+}
+.light-theme .product-card-title,
+.light-theme .product-card-desc {
+  color: #000000;
+}
+.light-theme .product-card-img-wrapper {
+  background-color: #ffffff;
 }
 

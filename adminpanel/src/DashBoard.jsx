@@ -3,6 +3,7 @@ import './App.css'
 import Header from './Header'
 import Home from './Home'
 import Sidebar from './Sidebar'
+import Profile from './Profile'
 import axios from 'axios';
 import { HiOutlinePencilAlt } from "react-icons/hi";
 import { MdDelete } from "react-icons/md";
@@ -35,7 +36,11 @@ function DashBoard() {
   const [showPopup, setShowPopup] = useState(false);
   const [editId, setEditId] = useState(null);
 
-   const navigate = useNavigate();
+  const navigate = useNavigate();
+
+  const [selectedUsers , setSelectedUsers] = useState("");
+
+  const [darkMode , setDarkMode] = useState(true);
 
 
 const fetchProducts = async () => {
@@ -94,6 +99,22 @@ useEffect(() => {
     formData.append("productName" , productName);
     formData.append("productDetails" , productDetails);
     formData.append("productimages" , productimage);
+    formData.append("userid" , selectedUsers);
+    
+    let nameToSave = "Admin";
+    if (selectedUsers) {
+      const foundUser = users.find(u => u._id === selectedUsers);
+      if (foundUser) {
+        nameToSave = foundUser.name;
+      }
+    } else {
+      const userStr = localStorage.getItem("user");
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        nameToSave = user.name || "Admin";
+      }
+    }
+    formData.append("userName", nameToSave);
 
     try{
       await axios.post("http://localhost:1000/create-product" , formData);
@@ -215,9 +236,29 @@ const handledeleteusers = async (id) => {
   }
 };
 
+const fetchProductsByUser = async(userid) =>{
+  try{
+    const response = await axios.get(`http://localhost:1000/get-product/${userid}`);
+    setProducts(response.data.product);
+  } catch(err){
+    console.log(err);
+  }
+}
+
+const getAddedBy = (product) => {
+  if (product.createdBy?.name) return product.createdBy.name;
+  if (product.userid?.name) return product.userid.name;
+  
+  const uid = product.userid || product.createdBy;
+  const foundUser = users.find(u => u._id === uid);
+  if (foundUser) return foundUser.name;
+  
+  return "Admin";
+};
+
   return (
-    <div className='grid-container'>
-      <Header OpenSidebar={OpenSidebar} />
+    <div className={`grid-container ${darkMode ? "dark-theme" : "light-theme"}` }>
+      <Header OpenSidebar={OpenSidebar} darkMode={darkMode} setDarkMode={setDarkMode} setActiveMenu={setActiveMenu}/>
       <Sidebar 
         openSidebarToggle={openSidebarToggle} 
         OpenSidebar={OpenSidebar} 
@@ -225,7 +266,8 @@ const handledeleteusers = async (id) => {
       />
 
       <main className="main-container">
-        {activeMenu === 'dashboard' && <Home />}
+        {activeMenu === 'profile' && <Profile />}
+        {activeMenu === 'dashboard' && <Home setActiveMenu={setActiveMenu} />}
       {/* USERS SECTION */}
 
 {activeMenu === 'users' && (
@@ -362,11 +404,39 @@ const handledeleteusers = async (id) => {
             <input type="text" placeholder='Product Description' value={productDetails}
             onChange={(e) => setProductDetails(e.target.value)}/>
             <br/>
-             <input type="file" accept='image/*' onChange={(e) => setProductImage(e.target.files[0])}/>
+            <label style={{ 
+              flex: 1, 
+              minWidth: '200px', 
+              cursor: 'pointer', 
+              padding: '12px 16px', 
+              border: '1px solid var(--border-color)', 
+              borderRadius: 'var(--radius-md)', 
+              backgroundColor: 'var(--bg-color)', 
+              color: 'var(--text-primary)', 
+              fontSize: '14px', 
+              margin: 0, 
+              display: 'flex', 
+              alignItems: 'center' 
+            }}>
+              <input type="file" accept='image/*' onChange={(e) => setProductImage(e.target.files[0])} style={{ display: 'none' }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {productimage ? productimage.name : 'Choose Image File'}
+              </span>
+            </label>
              <div className='click-me'>
              <button type='submit' className='click'>Add</button>  
              </div>
             </div>
+             <select value={selectedUsers} 
+            onChange={(e) => {
+            setSelectedUsers(e.target.value),
+            fetchProductsByUser(e.target.value)
+            }}>
+             <option value="" className='optionclass'>Filter By Users</option>
+             {users.map((user) =>(
+                <option key={user._id} value={user._id}>{user.name}</option>
+             ))}
+             </select>
             </form>
 
             {/* PRODUCT GRID */}
@@ -380,6 +450,10 @@ const handledeleteusers = async (id) => {
                     <h3 className="product-card-title">{product.productName}</h3>
                     <p className="product-card-desc">{product.productDetails}</p>
                     
+                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '10px', fontStyle: 'italic' }}>
+                      Added by: {getAddedBy(product)}
+                    </p>
+
                     <div className="product-card-actions">
                       <button className="card-action-btn edit" onClick={() => handleopenpopup(product)}>
                         <HiOutlinePencilAlt className="btn-icon" /> Update
@@ -480,6 +554,7 @@ const handledeleteusers = async (id) => {
         )}
       </main>
     </div>
+   
   )
 }
 

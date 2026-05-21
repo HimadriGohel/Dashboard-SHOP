@@ -1,28 +1,84 @@
-import 
- { BsPersonCircle, BsJustify}
-from 'react-icons/bs'
+import {
+  BsPersonCircle,
+  BsJustify
+} from "react-icons/bs";
 
-import "./App.css"
+import {
+  IoSunnyOutline,
+  IoMoonOutline
+} from "react-icons/io5";
 
-function Header({OpenSidebar}) {
+import "./App.css";
 
-    const userData = localStorage.getItem("user");
-    const user = userData?JSON.parse(userData):null;
 
-    
+function Header({
+  OpenSidebar,
+  darkMode,
+  setDarkMode,
+  setActiveMenu
+}) {
+
+  const userData = localStorage.getItem("user");
+
+  const user =
+    userData
+      ? JSON.parse(userData)
+      : null;
+
+
   return (
-   <header className='header'>
-        <div className='menu-icon'>
-            <BsJustify className='icon' onClick={OpenSidebar}/>
+
+    <header className="header">
+
+      <div className="menu-icon">
+
+        <BsJustify
+          className="icon"
+          onClick={OpenSidebar}
+        />
+
+      </div>
+
+
+      <div className="header-left"></div>
+      <div className="header-right">
+
+        {
+          darkMode
+            ?
+
+            <IoSunnyOutline
+              className="icon"
+              onClick={() => setDarkMode(false)}
+            />
+
+            :
+
+            <IoMoonOutline
+              className="icon"
+              onClick={() => setDarkMode(true)}
+            />
+        }
+
+
+        <div 
+          style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }} 
+          onClick={() => setActiveMenu && setActiveMenu('profile')}
+          title="View Profile"
+        >
+          <BsPersonCircle className="icon" style={{ margin: 0 }} />
+          <span>
+            {user?.name}
+          </span>
         </div>
-        <div className='header-left'>
-        </div>
-        <div className='header-right'>
-            <BsPersonCircle className='icon'/>
-            <span>{user?.name}</span>
-        </div>
+
+      </div>
+
     </header>
-  )
+
+  );
+
 }
 
-export default Header
+export default Header;
+

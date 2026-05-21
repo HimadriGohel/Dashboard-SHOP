@@ -10,8 +10,8 @@ require("dotenv").config();
 exports.postSignup = async (req, res) => {
   try {
 
-    console.log("Full Request Body:", req.body);  
-    console.log("Password:", req.body.password);  
+   // console.log("Full Request Body:", req.body);  
+    //console.log("Password:", req.body.password);  
 
     const { name, email, password } = req.body;
 
@@ -206,3 +206,47 @@ exports.logoutprocess = async(req,res) =>{
    })
   }
 } 
+
+exports.changePassword = async (req, res) => {
+  try {
+    const { userId, oldPassword, newPassword } = req.body;
+    
+    if (!userId || !oldPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all required fields"
+      });
+    }
+
+    const user = await model.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
+
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({
+        success: false,
+        message: "Incorrect old password"
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Password changed successfully"
+    });
+  } catch (err) {
+    console.log(err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to change password"
+    });
+  }
+};

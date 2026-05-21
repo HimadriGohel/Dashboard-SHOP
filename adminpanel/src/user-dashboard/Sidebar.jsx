@@ -1,4 +1,4 @@
-import { BsCart3, BsFillGrid3X3GapFill,} from 'react-icons/bs';
+import { BsCart3, BsFillGrid3X3GapFill,BsGrid1X2Fill} from 'react-icons/bs';
 import { IoIosLogOut } from "react-icons/io";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -51,14 +51,14 @@ function Sidebar({ openSidebarToggle, OpenSidebar, setActiveMenu }) {
       </div>
 
       <ul className='sidebar-list'>
-        {/* <li className='sidebar-list-item'>
+        <li className='sidebar-list-item'>
           <a href="#" onClick={(e) => { 
             e.preventDefault(); 
             goToDashboard(); 
           }}>
             <BsGrid1X2Fill className="icon" /> Dashboard
           </a>
-        </li> */}
+        </li>
 
         <li className='sidebar-list-item'>
           <a href="/categories" 

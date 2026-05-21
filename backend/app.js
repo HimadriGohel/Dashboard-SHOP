@@ -18,18 +18,20 @@ app.use(express.json());
 
 app.use('/public', express.static('public'));
 
-
 const router = require("./router/allrouter")
 const Router1 = require("./router/productRouter")
 const userRouter = require("./router/userRoutes")
 const mailRouter = require("./router/mailRouter")
+const notificationRoute = require("./router/notificationRoutes");
+
 app.use(router);
 app.use(Router1);
 app.use(userRouter);
 app.use(mailRouter);
+app.use(notificationRoute);
 
 const port = process.env.PORT;
 
-app.listen(port , ()=>{
+app.listen(port, () => {
   console.log(`server is running on http://localhost:${port}`)
 });

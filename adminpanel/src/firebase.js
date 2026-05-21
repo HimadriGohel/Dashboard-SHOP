@@ -13,5 +13,5 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// ✅ correct export
+// correct export
 export const messaging = getMessaging(app);

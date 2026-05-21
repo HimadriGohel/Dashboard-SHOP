@@ -23,15 +23,17 @@ const userModel = new mongoose.Schema({
     required: true
    },
 
-      role: {
-        type: String,
-        enum: ['customer', 'superadmin'], 
-        default: 'customer' 
+  role: {
+    type: String,
+    enum: ['customer', 'superadmin'], 
+    default: 'customer' 
     },
     createdAt: {
-        type: Date,
-        default: Date.now
-    }
+    type: Date,
+    default: Date.now
+    },
+  
+
 
 });
 

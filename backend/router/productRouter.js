@@ -17,4 +17,6 @@ router1.get("/getproduct/count" , productController.getProductCount);
 
 router1.get("/get-product/:id" , productController.getproductdashboard1);
 
+router1.get("/ger-product/:userid" , productController.getProductByUser)
+
 module.exports = router1;

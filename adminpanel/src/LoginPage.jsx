@@ -1,20 +1,23 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";   
+import { Link, useNavigate } from "react-router-dom";   
 import "./App.css"
 import axios from 'axios';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 
 function LoginPage() {
   const [FormData, setFormData] = useState({ email: '', password: '' });
   const [isLogin, setIsLogin] = useState(false);
   const [error, setError] = useState("");       
+  const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();   
 
+  // console.log("api call");
+
  const postData = async (data) => {
   try {
-    const response = await axios.post(
-      'http://localhost:1000/login', 
+    const response = await axios.post('http://localhost:1000/login', 
       data,                 
       {
         headers: {
@@ -22,11 +25,11 @@ function LoginPage() {
         }
       }
     );
-   console.log(data);
-    // console.log('Response:', response);
+   //console.log(data);
+   //console.log('Response:', response);
 
     const result = response.data;  
-    // console.log('Result:', result);
+    //console.log('Result:', result);
 
     localStorage.setItem("token",result.token);
     localStorage.setItem("user" , JSON.stringify(response.data.user));
@@ -85,19 +88,39 @@ function LoginPage() {
           <br /><br />
           
           <label>Password:</label>
-          <input 
-            type="password" 
-            name="password" 
-            value={FormData.password}
-            onChange={handlechange} 
-            required 
-          />
-          <br /><br />
+          <div style={{ position: "relative", marginBottom: "0px" }}>
+            <input 
+              type={showPassword ? "text" : "password"} 
+              name="password" 
+              value={FormData.password}
+              onChange={handlechange} 
+              required 
+              style={{ width: "100%", paddingRight: "40px", marginBottom: "0" }}
+            />
+            <span 
+              onClick={() => setShowPassword(!showPassword)}
+              style={{
+                position: "absolute",
+                right: "12px",
+                top: "50%",
+                transform: "translateY(-50%)",
+                cursor: "pointer",
+                color: "var(--text-secondary)",
+                display: "flex",
+                alignItems: "center"
+              }}
+            >
+              {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
+            </span>
+          </div>
+          
+          <div style={{ textAlign: "right", marginTop: "10px", marginBottom: "15px" }}>
+            <Link to ="/forget-password" style={{ fontSize: "14px", textDecoration: "none", color: "#007bff" }}>Forgot Password?</Link>
+          </div>
 
           {error && <p style={{color: 'red'}}>{error}</p>}
 
           <button type="submit">Login</button>
-
           <p>Don't have an account? <a href="/signup">Signup</a></p>
         </form>
       )}

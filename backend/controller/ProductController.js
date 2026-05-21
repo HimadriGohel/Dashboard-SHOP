@@ -1,4 +1,5 @@
 const productmodel = require("../model/productModel");
+const notificationModel = require("../model/notificationModel");
 
 exports.postproduct = async (req, res) => {
   try {
@@ -7,7 +8,7 @@ exports.postproduct = async (req, res) => {
     // console.log("file:", req.file);
 
 
-    const { productName, productDetails, createdBy } = req.body || {};
+    const { productName, productDetails, createdBy, userName } = req.body || {};
 
     const newProduct = await productmodel.create({
       productName,
@@ -15,6 +16,12 @@ exports.postproduct = async (req, res) => {
       Productimage: req.file ? req.file.originalname : null,
       createdBy
     });
+
+    await notificationModel.create({
+      message : `New Product added : ${productName}`,
+      userName: userName || "Admin",
+      isRead : false
+    })
 
     res.status(201).json({
       message: "product created successfully.",
@@ -159,4 +166,21 @@ exports.getproductdashboard1 = async(req,res) =>{
   }
 }
 
-
+exports.getProductByUser = async(req,res) =>{
+  try{
+    const {userId} = req.body;
+    const products = await productmodel.find({
+      userId : userId
+    })
+    res.status(200).json({
+      success: true,
+      product: products
+    })
+  }catch(err){
+    console.log(err);
+    res.status(500).json({
+      success: false,
+      message : "server error"
+    })
+  }
+}
