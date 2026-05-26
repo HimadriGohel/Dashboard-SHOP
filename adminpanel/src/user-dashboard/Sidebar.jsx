@@ -11,7 +11,7 @@ function Sidebar({ openSidebarToggle, OpenSidebar, setActiveMenu }) {
 
 
   useEffect(() => {
-    const userRole = localStorage.getItem('role');
+    const userRole = sessionStorage.getItem('role');
     setRole(userRole || '');
   }, []);
 
@@ -34,9 +34,9 @@ function Sidebar({ openSidebarToggle, OpenSidebar, setActiveMenu }) {
     } catch (err) {
       console.log(err);
     } finally {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      localStorage.removeItem("role");
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user");
+     sessionStorage.removeItem("role");
       window.location.href = "/";
     }
   };

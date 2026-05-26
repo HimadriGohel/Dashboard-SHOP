@@ -38,8 +38,20 @@ function DashBoard() {
 
 const fetchProducts = async () => {
   try {
-    const response = await axios.get("http://localhost:1000/get-product");
-    setProducts(response.data.product); 
+    const userStr = sessionStorage.getItem("user");
+    let userId = "";
+    if (userStr) {
+      const user = JSON.parse(userStr);
+      userId = user.id || user._id;
+    }
+    
+    if (userId) {
+      const response = await axios.get(`http://localhost:1000/get-product/${userId}`);
+      setProducts(response.data.product); 
+    } else {
+      const response = await axios.get("http://localhost:1000/get-product");
+      setProducts(response.data.product); 
+    }
   } catch (err) {
     console.log(err);
   }
@@ -52,8 +64,8 @@ useEffect(() => {
 useEffect(() => {
   const fetchUsers = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const role = localStorage.getItem("role");
+      const token = sessionStorage.getItem("token");
+      const role = sessionStorage.getItem("role");
   
       if(role !== "superadmin"){
         navigate("/user-dashboard")
@@ -95,7 +107,7 @@ useEffect(() => {
       formData.append("productimages" , productimage);
     }
 
-    const userStr = localStorage.getItem("user");
+    const userStr = sessionStorage.getItem("user");
     if (userStr) {
       const user = JSON.parse(userStr);
       formData.append("createdBy" , user.id || user._id);
@@ -236,10 +248,7 @@ const getAddedBy = (product) => {
 
             {/* PRODUCT GRID */}
             <div className="product-grid">
-              {products.filter(product => {
-                const addedBy = getAddedBy(product);
-                return addedBy && addedBy.toLowerCase().includes('kenali');
-              }).map((product) => (
+              {products.map((product) => (
                 <div className="product-card" key={product._id}>
                   <div className="product-card-img-wrapper">
                     <img src={`http://localhost:1000/public/uploads/${product.Productimage}`} alt={product.productName} />

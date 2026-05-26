@@ -14,7 +14,7 @@ const[productcount , setProductCount] = useState(0);
 
   const fetchCounts = async () => {
     try {
-      const userStr = localStorage.getItem("user");
+      const userStr = sessionStorage.getItem("user");
       if (userStr) {
         const user = JSON.parse(userStr);
         const productRes = await axios.get(`http://localhost:1000/get-product/${user.id || user._id}`);

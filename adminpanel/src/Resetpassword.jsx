@@ -2,6 +2,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import { useState } from "react";
 import './Auth.css';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 export default function Resetpassword() {
   const { token } = useParams();
@@ -12,6 +13,9 @@ export default function Resetpassword() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const[showPassword , setShowpassword] = useState(false);
+  const[showConfirmPassword , setShowConfirmPassword] = useState(false);
 
   const Onsubmit = async(e) =>{
     e.preventDefault();
@@ -30,7 +34,7 @@ export default function Resetpassword() {
       });
       setMessage("Password successfully reset! Redirecting to login...");
       setTimeout(() => {
-        navigate("/"); 
+      navigate("/"); 
       }, 2500);
     } catch (err) {
       setError(err.response?.data?.message || "Invalid or expired token.");
@@ -50,31 +54,44 @@ export default function Resetpassword() {
         {message && <div className="auth-message auth-success">{message}</div>}
         {error && <div className="auth-message auth-error">{error}</div>}
 
-        <div className="auth-input-group">
-          <label className="auth-label">New Password</label>
-          <input 
-            type="password" 
-            className="auth-input"
-            placeholder="••••••••" 
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-            minLength={6}
-          />
-        </div>
 
         <div className="auth-input-group">
-          <label className="auth-label">Confirm Password</label>
-          <input 
-            type="password" 
-            className="auth-input"
-            placeholder="••••••••" 
-            value={confirmPassword}
-            onChange={(e) => setConfirmPaasword(e.target.value)}
-            required
-            minLength={6}
-          />
+          <label className="auth-label">New Password</label>
+          <div className="password-wrapper">
+            <input 
+              type={showPassword ? "text" : "password"} 
+              className="auth-input"
+              placeholder="••••••••" 
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              minLength={6}
+            />
+            <span className="password-toggle" onClick={() => setShowpassword(!showPassword)}>
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
         </div>
+
+  
+        <div className="auth-input-group">
+          <label className="auth-label">Confirm Password</label>
+          <div className="password-wrapper">
+            <input 
+              type={showConfirmPassword ? "text" : "password"} 
+              className="auth-input"
+              placeholder="••••••••" 
+              value={confirmPassword}
+              onChange={(e) => setConfirmPaasword(e.target.value)}
+              required
+              minLength={6}
+            />
+            <span className="password-toggle" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+              {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+          </div>
+        </div>
+       
 
         <button type="submit" className="auth-button" disabled={loading}>
           {loading ? "Resetting Password..." : "Reset Password"}

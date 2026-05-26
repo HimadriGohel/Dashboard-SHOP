@@ -31,11 +31,11 @@ function LoginPage() {
     const result = response.data;  
     //console.log('Result:', result);
 
-    localStorage.setItem("token",result.token);
-    localStorage.setItem("user" , JSON.stringify(response.data.user));
+    sessionStorage.setItem("token",result.token);
+    sessionStorage.setItem("user" , JSON.stringify(response.data.user));
 
     console.log("role: " , result.user.role);
-    localStorage.setItem("role" , result.user.role);
+    sessionStorage.setItem("role" , result.user.role);
 
     if (response.status === 200 && result.success) {
 

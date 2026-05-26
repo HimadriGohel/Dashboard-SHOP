@@ -5,13 +5,15 @@ import
  import { IoIosLogOut } from "react-icons/io";
  import "./App.css"
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
+  const navigate = useNavigate();
 
-   const handleMenuClick = async(menu) => {
+   const handleMenuClick = async(menu, path) => {
     console.log("Menu clicked:", menu);
     setActiveMenu(menu);
-  
+    if (path) navigate(path);
   };
 
   const handlelogout = async()=>{
@@ -20,7 +22,7 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
     }catch(err){
       console.log(err);
     } finally{
-      localStorage.removeItem("token");
+      sessionStorage.removeItem("token");
       window.location.href = "/"
     }
   }
@@ -36,7 +38,11 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
 
       <ul className='sidebar-list'>
         <li className='sidebar-list-item'>
-        <a href="/dashboard" >
+        <a href="/dashboard" 
+        onClick={(e) => { 
+          e.preventDefault(); 
+          handleMenuClick('dashboard', '/dashboard'); 
+        }}>
           <BsGrid1X2Fill className="icon"/>Dashboard
          </a>
         </li>
@@ -45,17 +51,17 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
         <a href="/users" 
         onClick={(e) => { 
        e.preventDefault(); 
-       handleMenuClick('users'); 
+       handleMenuClick('users', '/users'); 
      }}>
           <BsPeopleFill className="icon"/>Users
          </a>
         </li>
 
         <li className='sidebar-list-item'>
-        <a href="/categories" 
+        <a href="/product" 
         onClick={(e) => { 
         e.preventDefault(); 
-        handleMenuClick('categories');
+        handleMenuClick('categories', '/product');
      }}>
           <BsFillGrid3X3GapFill className="icon"/>Products
          </a>
@@ -68,8 +74,8 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
        handlelogout('logout'); 
      }}>
           <IoIosLogOut  className="icon"/>LogOut
-         </a>
-        </li>
+         </a>       
+         </li>
       </ul>
     </aside>
 

@@ -46,7 +46,6 @@ exports.forgetPassword = async(req,res) =>{
     const User1 = await signupmodel.findOne(
       {
         email : req.body.email
-
       });
 
     console.log(User1);
@@ -75,7 +74,7 @@ exports.forgetPassword = async(req,res) =>{
 
     });
 
-    const resetLink =`http://localhost:5173/reset-password/${token}`;
+    const resetLink =`http://192.168.1.46:5173/reset-password/${token}`;
 
     await transporter.sendMail({
       from : process.env.EMAIL_USER,

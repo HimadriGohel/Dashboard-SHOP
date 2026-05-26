@@ -15,7 +15,7 @@ export default function Forgetpassword() {
     setMessage("");
     setError("");
     try {
-      await axios.post("http://localhost:1000/forget-password", { email });
+      await axios.post("http://192.168.1.46:1000/forget-password", { email });
       setMessage("Reset link sent! Please check your email inbox.");
     } catch (err) {
       setError(err.response?.data?.message || "Failed to send link. Please try again.");

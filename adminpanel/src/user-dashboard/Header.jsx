@@ -18,7 +18,7 @@ function Header({
   setActiveMenu
 }) {
 
-  const userData = localStorage.getItem("user");
+  const userData = sessionStorage.getItem("user");
 
   const user =
     userData

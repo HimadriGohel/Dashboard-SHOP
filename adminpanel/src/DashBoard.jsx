@@ -7,12 +7,23 @@ import Profile from './Profile'
 import axios from 'axios';
 import { HiOutlinePencilAlt } from "react-icons/hi";
 import { MdDelete } from "react-icons/md";
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 
 function DashBoard() {
 
+  const location = useLocation();
+  const getInitialMenu = () => {
+    if (location.pathname === '/users') return 'users';
+    if (location.pathname === '/product') return 'categories';
+    return 'dashboard';
+  };
+
   const [openSidebarToggle, setOpenSidebarToggle] = useState(false);
-  const [activeMenu, setActiveMenu] = useState('dashboard');
+  const [activeMenu, setActiveMenu] = useState(getInitialMenu());
+
+  useEffect(() => {
+    setActiveMenu(getInitialMenu());
+  }, [location.pathname]);
 
   const [users , setUsers] = useState([]);
   const [loading , setLoading] = useState(true);
@@ -23,15 +34,15 @@ function DashBoard() {
   const [productimage , setProductImage] = useState(null)
   const [currentimage , setCurrentImage ] = useState("");
 
-  //update user
+//update user
   
-  const [username, setUserName] = useState("");
+ const [username, setUserName] = useState("");
  const [useremail, SetUserEmail] = useState("");
 
  const [showUserPopup , setShowuserPopup] = useState(false);
  const [editUserId , setEditUserId] = useState(null);
 
-  const [products , setProducts] = useState([]);
+ const [products , setProducts] = useState([]);
 
   const [showPopup, setShowPopup] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -59,8 +70,8 @@ useEffect(() => {
 useEffect(() => {
   const fetchUsers = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const role = localStorage.getItem("role");
+      const token = sessionStorage.getItem("token");
+      const role = sessionStorage.getItem("role");
   
       if(role !== "superadmin"){
         navigate("/user-dashboard")
@@ -99,8 +110,8 @@ useEffect(() => {
     formData.append("productName" , productName);
     formData.append("productDetails" , productDetails);
     formData.append("productimages" , productimage);
-    formData.append("userid" , selectedUsers);
     
+    let createdById = selectedUsers;
     let nameToSave = "Admin";
     if (selectedUsers) {
       const foundUser = users.find(u => u._id === selectedUsers);
@@ -108,18 +119,27 @@ useEffect(() => {
         nameToSave = foundUser.name;
       }
     } else {
-      const userStr = localStorage.getItem("user");
+      const userStr = sessionStorage.getItem("user");
       if (userStr) {
         const user = JSON.parse(userStr);
         nameToSave = user.name || "Admin";
+        createdById = user.id || user._id;
       }
     }
+    
+    formData.append("createdBy" , createdById);
     formData.append("userName", nameToSave);
+
 
     try{
       await axios.post("http://localhost:1000/create-product" , formData);
       fetchProducts();
       alert("product added successfully");
+      
+      // Clear form
+      setProductName("");
+      setProductDetails("");
+      setProductImage(null);
 
     }
     catch(err){
@@ -127,6 +147,7 @@ useEffect(() => {
         alert("Error product adding ")
     }
   };
+
 
   // OPEN POPUP
   const handleopenpopup = (product) => {
@@ -164,6 +185,7 @@ useEffect(() => {
       console.log(err);
     }
   }
+
 
   // DELETE product
   const handledeleteproduct = async(id) =>{
@@ -210,7 +232,7 @@ const handleUpdateUser = async () => {
       )
     );
 
-    setShowuserPopup(false);
+  setShowuserPopup(false);
 
   }catch(err){
 
@@ -220,6 +242,7 @@ const handleUpdateUser = async () => {
 
   }
 }
+
 
 
 // delete user
@@ -299,15 +322,10 @@ const getAddedBy = (product) => {
           </thead>
 
           <tbody>
-
             {users.map((user) => (
-
               <tr key={user._id}>
-
                 <td>{user.name}</td>
-
                 <td>{user.email}</td>
-
                 <td className="actions-cell">
                   <span className="action-btn edit-btn" onClick={() => handleOpenuserPopup(user)}>
                     <HiOutlinePencilAlt style={{ width:"20px", height:"20px" }} />
@@ -316,15 +334,10 @@ const getAddedBy = (product) => {
                     <MdDelete style={{ width:"20px", height:"20px" }} />
                   </span>
                 </td>
-
-
-
               </tr>
-
             ))}
 
           </tbody>
-
         </table>
 
       )}
@@ -332,13 +345,9 @@ const getAddedBy = (product) => {
       {/* USER UPDATE POPUP */}
 
       {showUserPopup && (
-
         <div className="popup-overlay">
-
           <div className="popup-box">
-
             <h2>Update User</h2>
-
             <input
               type="text"
               placeholder="Enter Name"
@@ -376,17 +385,11 @@ const getAddedBy = (product) => {
               >
                 Cancel
               </button>
-
             </div>
-
           </div>
-
         </div>
-
       )}
-
     </div>
-
   </div>
 
 )}
@@ -459,15 +462,14 @@ const getAddedBy = (product) => {
                         <HiOutlinePencilAlt className="btn-icon" /> Update
                       </button>
                       <button className="card-action-btn delete" onClick={() => handledeleteproduct(product._id)} title="Delete Product">
-                        <MdDelete className="btn-icon" />
+                      <MdDelete className="btn-icon" />
                       </button>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-
-        
+     
 {/* POPUP */}
 {showPopup && (
   <div className="popup-overlay">
@@ -549,12 +551,10 @@ const getAddedBy = (product) => {
   </div>
   
 )}
-
           </div>
         )}
       </main>
     </div>
-   
   )
 }
 
