@@ -3,7 +3,8 @@ const bcrypt = require("bcryptjs");
 
 const jwt = require('jsonwebtoken');
 
-const model = require("../model/signupModel")
+const model = require("../model/signupModel");
+const Activity = require("../model/activityModel");
 
 require("dotenv").config();
 
@@ -72,6 +73,16 @@ exports.postLogin = async (req, res) => {
 
   const userRole = user.role;
 
+  try {
+    await Activity.create({
+      activityBy: user.name,
+      action: "Login",
+      status: "success"
+    });
+  } catch (err) {
+    console.log("Activity log error:", err);
+  }
+
   return res.status(200).json({
     success: true,
     message: "Login successful",
@@ -130,6 +141,17 @@ exports.updateusers = async(req,res) =>{
         success: false
       });
     }
+
+    try {
+      await Activity.create({
+        activityBy: updateuser.name,
+        action: "Update User Profile",
+        status: "success"
+      });
+    } catch (err) {
+      console.log("Activity log error:", err);
+    }
+
      res.status(200).json({
       message: "user update sucessfully",
       success : true
@@ -159,6 +181,16 @@ exports.deleteusers = async(req,res) =>{
         message : "user not found",
         success : false
       })
+    }
+
+    try {
+      await Activity.create({
+        activityBy: deleteUser.name,
+        action: "Delete User",
+        status: "success"
+      });
+    } catch (err) {
+      console.log("Activity log error:", err);
     }
 
     res.status(200).json({

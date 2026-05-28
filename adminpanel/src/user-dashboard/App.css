@@ -233,6 +233,12 @@ button:disabled {
 
 .page-content-inner {
   overflow-x: auto;
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.page-content-inner::-webkit-scrollbar {
+  display: none;
 }
 
 .main-title { display: flex; justify-content: space-between; }

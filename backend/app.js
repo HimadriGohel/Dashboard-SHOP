@@ -23,12 +23,14 @@ const Router1 = require("./router/productRouter")
 const userRouter = require("./router/userRoutes")
 const mailRouter = require("./router/mailRouter")
 const notificationRoute = require("./router/notificationRoutes");
+const activityRouter = require("./router/activityRouter");
 
 app.use(router);
 app.use(Router1);
 app.use(userRouter);
 app.use(mailRouter);
 app.use(notificationRoute);
+app.use(activityRouter);
 
 const port = process.env.PORT;
 

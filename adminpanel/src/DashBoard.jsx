@@ -4,17 +4,27 @@ import Header from './Header'
 import Home from './Home'
 import Sidebar from './Sidebar'
 import Profile from './Profile'
+import Activity from './Activity'
 import axios from 'axios';
 import { HiOutlinePencilAlt } from "react-icons/hi";
 import { MdDelete } from "react-icons/md";
 import { useNavigate, useLocation } from 'react-router-dom'
 
+import { FiSearch } from "react-icons/fi";
+
+
+import Pagination from '@mui/material/Pagination';
+import Stack from '@mui/material/Stack';
+
+
 function DashBoard() {
+
 
   const location = useLocation();
   const getInitialMenu = () => {
     if (location.pathname === '/users') return 'users';
     if (location.pathname === '/product') return 'categories';
+    if (location.pathname === '/activity') return 'activity';
     return 'dashboard';
   };
 
@@ -24,6 +34,8 @@ function DashBoard() {
   useEffect(() => {
     setActiveMenu(getInitialMenu());
   }, [location.pathname]);
+
+
 
   const [users , setUsers] = useState([]);
   const [loading , setLoading] = useState(true);
@@ -52,6 +64,32 @@ function DashBoard() {
   const [selectedUsers , setSelectedUsers] = useState("");
 
   const [darkMode , setDarkMode] = useState(true);
+
+
+  // serch user in thr user table
+
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const rowsPerPage = 5;
+
+   const filteredusers = users.filter((user) => {
+  return (
+    user.name.toLowerCase().includes(search.toLowerCase()) ||
+    user.email.toLowerCase().includes(search.toLowerCase()) ||
+    user._id.toLowerCase().includes(search.toLowerCase())
+  );
+});
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  const totalPages = Math.ceil(filteredusers.length / rowsPerPage);
+  const paginatedUsers = filteredusers.slice((page - 1) * rowsPerPage, page * rowsPerPage);
+
+  const handlePageChange = (event, value) => {
+    setPage(value);
+  };
 
 
 const fetchProducts = async () => {
@@ -233,17 +271,13 @@ const handleUpdateUser = async () => {
     );
 
   setShowuserPopup(false);
-
   }catch(err){
-
     console.log(err);
 
     alert("User update failed");
 
   }
 }
-
-
 
 // delete user
 const handledeleteusers = async (id) => {
@@ -291,17 +325,30 @@ const getAddedBy = (product) => {
       <main className="main-container">
         {activeMenu === 'profile' && <Profile />}
         {activeMenu === 'dashboard' && <Home setActiveMenu={setActiveMenu} />}
+        {activeMenu === 'activity' && <Activity />}
       {/* USERS SECTION */}
 
 {activeMenu === 'users' && (
 
   <div className="page-content">
-
     <div className='page-content-inner'>
 
-      <h1 className="page-title">
-        Users Management - Logged-in Users
-      </h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
+        <h1 className="page-title" style={{ borderBottom: 'none', marginBottom: 0, paddingBottom: 0 }}>
+          Users
+        </h1>
+        <div className='search-box'>
+          <FiSearch className='search-icon' style={{ color: '#9ca3af', fontSize: '20px', marginRight: '10px' }} />
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
 
       {users.length === 0 ? (
 
@@ -320,9 +367,8 @@ const getAddedBy = (product) => {
             </tr>
 
           </thead>
-
           <tbody>
-            {users.map((user) => (
+            {paginatedUsers.map((user) => (
               <tr key={user._id}>
                 <td>{user.name}</td>
                 <td>{user.email}</td>
@@ -338,9 +384,38 @@ const getAddedBy = (product) => {
             ))}
 
           </tbody>
-        </table>
-
+    </table>
       )}
+
+
+      {totalPages > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
+          <Stack spacing={2}>
+            <Pagination 
+              count={totalPages} 
+              page={page} 
+              onChange={handlePageChange} 
+              color="primary" 
+              shape="rounded"
+              sx={{
+                '& .MuiPaginationItem-root': {
+                  color: 'var(--text-primary)',
+                },
+                '& .MuiPaginationItem-root:hover': {
+                  backgroundColor: 'var(--sidebar-hover)',
+                },
+                '& .Mui-selected': {
+                  backgroundColor: 'var(--primary-color) !important',
+                  color: '#fff',
+                }
+              }}
+            />
+          </Stack>
+          
+        </div>
+      )}
+
+
 
       {/* USER UPDATE POPUP */}
 
@@ -551,10 +626,13 @@ const getAddedBy = (product) => {
   </div>
   
 )}
-          </div>
+    </div>
         )}
+
       </main>
     </div>
+
+  
   )
 }
 

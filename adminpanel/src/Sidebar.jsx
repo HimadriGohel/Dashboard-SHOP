@@ -1,20 +1,31 @@
-import 
-{BsCart3, BsGrid1X2Fill, BsFillGrid3X3GapFill, BsPeopleFill}
- from 'react-icons/bs'
 
- import { IoIosLogOut } from "react-icons/io";
- import "./App.css"
+
+
+
+import {BsCart3, BsGrid1X2Fill, BsPeopleFill}from 'react-icons/bs'
+import { IoIosLogOut , IoIosArrowBack , IoIosArrowForward } from "react-icons/io";
+import { FiActivity } from "react-icons/fi";
+import { MdProductionQuantityLimits } from "react-icons/md";
+import "./App.css"
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
 function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
   const navigate = useNavigate();
+
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const toggleSidebar = () =>{
+    setIsCollapsed(!isCollapsed);
+  }
 
    const handleMenuClick = async(menu, path) => {
     console.log("Menu clicked:", menu);
     setActiveMenu(menu);
     if (path) navigate(path);
   };
+
 
   const handlelogout = async()=>{
      try{
@@ -28,11 +39,15 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
   }
 
   return (
-    <aside id="sidebar" className={openSidebarToggle ? "sidebar-responsive" : ""}>
+    <aside id="sidebar" className={`${openSidebarToggle ? "sidebar-responsive" : ""} ${isCollapsed ? "sidebar-collapsed" : ""}`}>
       <div className="sidebar-title">
         <div className="sidebar-brand">
-         <BsCart3 className = "icon_header"/>SHOP
+         <BsCart3 className = "icon_header"/><span>SHOP</span>
         </div>
+        {isCollapsed ? 
+          <IoIosArrowForward className="arrow-toggle" style={{ cursor: 'pointer', transition: '0.3s' }} onClick={toggleSidebar}/> :
+          <IoIosArrowBack className="arrow-toggle" style={{ cursor: 'pointer', transition: '0.3s' }} onClick={toggleSidebar}/>
+        }
         <span className='icon close_icon' onClick={OpenSidebar}>X</span>
       </div>
 
@@ -63,9 +78,19 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
         e.preventDefault(); 
         handleMenuClick('categories', '/product');
      }}>
-          <BsFillGrid3X3GapFill className="icon"/>Products
+          <MdProductionQuantityLimits className="icon"/>Products
          </a>
         </li>
+
+        <li className='sidebar-list-item'>
+        <a href="/activity" 
+        onClick={(e) => { 
+       e.preventDefault(); 
+       handleMenuClick('activity' , '/activity'); 
+     }}>
+          <FiActivity className="icon"/>Activity
+         </a>       
+         </li>
 
         <li className='sidebar-list-item'>
         <a href="/logout" 
@@ -73,7 +98,7 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
        e.preventDefault(); 
        handlelogout('logout'); 
      }}>
-          <IoIosLogOut  className="icon"/>LogOut
+          <IoIosLogOut className="icon"/>LogOut
          </a>       
          </li>
       </ul>

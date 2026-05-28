@@ -1,5 +1,5 @@
 import { BsCart3, BsFillGrid3X3GapFill,BsGrid1X2Fill} from 'react-icons/bs';
-import { IoIosLogOut } from "react-icons/io";
+import { IoIosLogOut, IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -7,8 +7,12 @@ import axios from 'axios';
 function Sidebar({ openSidebarToggle, OpenSidebar, setActiveMenu }) {
 
   const [role, setRole] = useState('');
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const navigate = useNavigate();
 
+  const toggleSidebar = () => {
+    setIsCollapsed(!isCollapsed);
+  };
 
   useEffect(() => {
     const userRole = sessionStorage.getItem('role');
@@ -42,11 +46,15 @@ function Sidebar({ openSidebarToggle, OpenSidebar, setActiveMenu }) {
   };
 
   return (
-    <aside id="sidebar" className={openSidebarToggle ? "sidebar-responsive" : ""}>
+    <aside id="sidebar" className={`${openSidebarToggle ? "sidebar-responsive" : ""} ${isCollapsed ? "sidebar-collapsed" : ""}`}>
       <div className="sidebar-title">
         <div className="sidebar-brand">
-          <BsCart3 className="icon_header" /> SHOP
+          <BsCart3 className="icon_header" /> <span>SHOP</span>
         </div>
+        {isCollapsed ? 
+          <IoIosArrowForward className="arrow-toggle" style={{ cursor: 'pointer', transition: '0.3s' }} onClick={toggleSidebar}/> :
+          <IoIosArrowBack className="arrow-toggle" style={{ cursor: 'pointer', transition: '0.3s' }} onClick={toggleSidebar}/>
+        }
         <span className='icon close_icon' onClick={OpenSidebar}>X</span>
       </div>
 

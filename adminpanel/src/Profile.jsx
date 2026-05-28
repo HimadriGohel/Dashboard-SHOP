@@ -17,9 +17,7 @@ const Profile = () => {
 
   useEffect(() => {
 
-
     const userData = sessionStorage.getItem('user');
-
 
     if (userData) {
       setUser(JSON.parse(userData));
@@ -80,7 +78,7 @@ const Profile = () => {
             accept="image/*" 
             onChange={(e) => { 
 
-              const file = e.target.files[0];
+            const file = e.target.files[0];
 
               if(file){
                 const render = new FileReader();
