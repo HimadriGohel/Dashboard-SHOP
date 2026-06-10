@@ -1,11 +1,11 @@
 
 
-
-
 import {BsCart3, BsGrid1X2Fill, BsPeopleFill}from 'react-icons/bs'
 import { IoIosLogOut , IoIosArrowBack , IoIosArrowForward } from "react-icons/io";
 import { FiActivity } from "react-icons/fi";
 import { MdProductionQuantityLimits } from "react-icons/md";
+import { BiSolidMessageSquareAdd } from "react-icons/bi"
+
 import "./App.css"
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
@@ -72,6 +72,17 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
          </a>
         </li>
 
+
+           <li className='sidebar-list-item'>
+        <a href="/addProduct" 
+        onClick={(e) => { 
+        e.preventDefault(); 
+        handleMenuClick('addproduct', '/addProduct');
+     }}>
+          <BiSolidMessageSquareAdd className="icon"/>Add-Products
+         </a>
+        </li>
+
         <li className='sidebar-list-item'>
         <a href="/product" 
         onClick={(e) => { 
@@ -83,6 +94,17 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
         </li>
 
         <li className='sidebar-list-item'>
+        <a href="/orders" 
+        onClick={(e) => { 
+        e.preventDefault(); 
+        handleMenuClick('orders', '/orders');
+     }}>
+          <BsCart3 className="icon"/>Orders
+         </a>
+        </li>
+
+
+        <li className='sidebar-list-item'>
         <a href="/activity" 
         onClick={(e) => { 
        e.preventDefault(); 
@@ -91,7 +113,6 @@ function Sidebar({openSidebarToggle , OpenSidebar , setActiveMenu}) {
           <FiActivity className="icon"/>Activity
          </a>       
          </li>
-
         <li className='sidebar-list-item'>
         <a href="/logout" 
         onClick={(e) => { 

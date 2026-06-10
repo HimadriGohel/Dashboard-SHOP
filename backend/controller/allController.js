@@ -125,6 +125,13 @@ exports.updateusers = async(req,res) =>{
      email : req.body.email
     }
 
+    if (req.body.address !== undefined) {
+      updateData.address = req.body.address;
+    }
+    if (req.body.phone !== undefined) {
+      updateData.phone = req.body.phone;
+    }
+
 
     const updateuser = await model.findByIdAndUpdate(
       id,

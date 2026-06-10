@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import axios from 'axios';
 import "./Activity.css"
 import { MdDelete } from "react-icons/md";
+import Pagination from '@mui/material/Pagination';
+import Stack from '@mui/material/Stack';
 
 export default function Activity() {
 
@@ -33,6 +35,15 @@ export default function Activity() {
       return activityBy.includes(searchLower) || action.includes(searchLower);
      })
 
+     const [page, setPage] = useState(1);
+     const rowsPerPage = 5;
+
+     useEffect(() => {
+       setPage(1);
+     }, [search]);
+
+     const totalPages = Math.ceil(filterdata.length / rowsPerPage);
+     const paginatedData = filterdata.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
      const deleteActivity = async (id) => {
     try {
@@ -56,22 +67,16 @@ export default function Activity() {
   
   return (
     <div className="activity-container">
-
       <div className="activity-top">
-
         <div>
           <h2>Activity</h2>
            <span>{activityData.length} total</span>
         </div>
 
-
         <div className="activity-filters">
           <input type="text" placeholder="Search Activity..." value={search} onChange={(e) => setSearch(e.target.value)} className="search-input"/>
-
         </div>
-
       </div>
-
 
       <div className="table-wrapper">
 
@@ -85,7 +90,7 @@ export default function Activity() {
           </thead>
 
           <tbody>
-            {filterdata.map((item) =>(
+            {paginatedData.map((item) =>(
 
               <tr key={item._id}>
                 <td>{item.activityBy}</td>
@@ -96,11 +101,36 @@ export default function Activity() {
               </tr>
 
             ))}
-
           </tbody>
         </table>
-
       </div>
+
+      {totalPages > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
+          <Stack spacing={2}>
+            <Pagination 
+              count={totalPages} 
+              page={page} 
+              onChange={(event, value) => setPage(value)} 
+              color="primary" 
+              shape="rounded"
+              sx={{
+                '& .MuiPaginationItem-root': {
+                  color: 'var(--text-primary)',
+                },
+                '& .MuiPaginationItem-root:hover': {
+                  backgroundColor: 'var(--sidebar-hover)',
+                },
+                '& .Mui-selected': {
+                  backgroundColor: 'var(--primary-color) !important',
+                
+                  color: '#fff',
+                }
+              }}
+            />
+          </Stack>
+        </div>
+      )}
 
     </div>
   )

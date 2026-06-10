@@ -5,12 +5,14 @@ import Home from './Home'
 import Sidebar from './Sidebar'
 import Profile from './Profile'
 import Activity from './Activity'
+import AddProduct from './addProduct'
 import axios from 'axios';
 import { HiOutlinePencilAlt } from "react-icons/hi";
 import { MdDelete } from "react-icons/md";
 import { useNavigate, useLocation } from 'react-router-dom'
 
 import { FiSearch } from "react-icons/fi";
+
 
 
 import Pagination from '@mui/material/Pagination';
@@ -25,6 +27,8 @@ function DashBoard() {
     if (location.pathname === '/users') return 'users';
     if (location.pathname === '/product') return 'categories';
     if (location.pathname === '/activity') return 'activity';
+    if(location.pathname === "/addProduct") return 'addproduct';
+    if(location.pathname === "/orders") return 'orders';
     return 'dashboard';
   };
 
@@ -43,6 +47,7 @@ function DashBoard() {
 
   const [productName , setProductName] = useState("");
   const [productDetails, setProductDetails] = useState("");
+  const [productPrice, setProductPrice] = useState("");
   const [productimage , setProductImage] = useState(null)
   const [currentimage , setCurrentImage ] = useState("");
 
@@ -54,7 +59,12 @@ function DashBoard() {
  const [showUserPopup , setShowuserPopup] = useState(false);
  const [editUserId , setEditUserId] = useState(null);
 
+ const [selectedUserProfile, setSelectedUserProfile] = useState(null);
+ const [addressInput, setAddressInput] = useState("");
+ const [phoneInput, setPhoneInput] = useState("");
+
  const [products , setProducts] = useState([]);
+ const [orders, setOrders] = useState([]);
 
   const [showPopup, setShowPopup] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -64,6 +74,28 @@ function DashBoard() {
   const [selectedUsers , setSelectedUsers] = useState("");
 
   const [darkMode , setDarkMode] = useState(true);
+
+
+  const[SelectedUsers , setSelectedusers] = useState(null);
+
+
+
+  const HandlesaveDetalis = ()=>{
+    const updatedUser = users.map((user) =>
+
+      user._id === SelectedUsers._id
+      ?{
+        ...user,
+        addressInput,
+       phoneInput
+      }
+      : user
+
+    );
+
+    setUsers(updatedUser)
+   
+  }
 
 
   // serch user in thr user table
@@ -101,8 +133,18 @@ const fetchProducts = async () => {
   }
 };
 
+const fetchOrders = async () => {
+  try {
+    const response = await axios.get("http://localhost:1000/get-orders");
+    setOrders(response.data.orders);
+  } catch(err) {
+    console.log(err);
+  }
+};
+
 useEffect(() => {
   fetchProducts();
+  fetchOrders();
 }, []);
 
 useEffect(() => {
@@ -195,6 +237,7 @@ useEffect(() => {
     setEditId(product._id);
     setProductName(product.productName);
     setProductDetails(product.productDetails);
+    setProductPrice(product.price || "");
     setProductImage(null);    
     setCurrentImage(product.Productimage || "");
   }
@@ -206,6 +249,7 @@ useEffect(() => {
       const formData = new FormData();
       formData.append("productName", productName);
       formData.append("productDetails", productDetails);
+      formData.append("price", productPrice);
 
       if(productimage){
         formData.append("productimages", productimage);
@@ -293,6 +337,40 @@ const handledeleteusers = async (id) => {
   }
 };
 
+const handleOpenUserProfileModal = (user) => {
+  setSelectedUserProfile(user);
+  setAddressInput(user.address || "");
+  setPhoneInput(user.phone || "");
+
+};
+
+const handleSaveProfileDetails = async () => {
+  try {
+    await axios.put(
+      `http://localhost:1000/update-user/${selectedUserProfile._id}`,
+      {
+        name: selectedUserProfile.name,
+        email: selectedUserProfile.email,
+        address: addressInput,
+        phone: phoneInput
+      }
+    );
+    alert("Profile updated successfully");
+    
+    setUsers(prevUsers =>
+      prevUsers.map(u =>
+        u._id === selectedUserProfile._id
+          ? { ...u, address: addressInput, phone: phoneInput }
+          : u
+      )
+    );
+    setSelectedUserProfile(null);
+  } catch (err) {
+    console.log(err);
+    alert("Failed to update profile details");
+  }
+};
+
 const fetchProductsByUser = async(userid) =>{
   try{
     const response = await axios.get(`http://localhost:1000/get-product/${userid}`);
@@ -326,6 +404,8 @@ const getAddedBy = (product) => {
         {activeMenu === 'profile' && <Profile />}
         {activeMenu === 'dashboard' && <Home setActiveMenu={setActiveMenu} />}
         {activeMenu === 'activity' && <Activity />}
+        {activeMenu === 'addproduct' && <AddProduct fetchProducts={fetchProducts} setActiveMenu={setActiveMenu} />}
+        
       {/* USERS SECTION */}
 
 {activeMenu === 'users' && (
@@ -359,7 +439,6 @@ const getAddedBy = (product) => {
         <table>
 
           <thead>
-
             <tr>
               <th>Name</th>
               <th>Email</th>
@@ -370,15 +449,46 @@ const getAddedBy = (product) => {
           <tbody>
             {paginatedUsers.map((user) => (
               <tr key={user._id}>
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td className="actions-cell">
-                  <span className="action-btn edit-btn" onClick={() => handleOpenuserPopup(user)}>
-                    <HiOutlinePencilAlt style={{ width:"20px", height:"20px" }} />
-                  </span>
-                  <span className="action-btn delete-btn" onClick={() => handledeleteusers(user._id)}>
-                    <MdDelete style={{ width:"20px", height:"20px" }} />
-                  </span>
+                <td onClick={() => handleOpenUserProfileModal(user)} 
+                style={{cursor: 'pointer', color: 'var(--text-primary)', fontWeight: 'bold'}} title="View Profile">{user.name}
+
+
+                 {user.address && (
+                 <div
+                  style={{
+                   fontSize: '12px',
+                   color: '#9ca3af',
+                   marginTop: '5px'
+                     }}>
+                   Address: {user.address}
+                   </div>
+                 )}
+                </td>
+                
+                <td>{user.email}
+
+                {user.phone && (
+                  <div
+                    style={{
+                      fontSize: '12px',
+                      color: '#9ca3af',
+                      marginTop: '5px'
+                    }}
+                  >
+                 PhoneNo: {user.phone}
+                  </div>
+                )}
+                </td>
+
+                <td>
+                  <div className="actions-cell">
+                    <span className="action-btn edit-btn" onClick={() => handleOpenuserPopup(user)}>
+                      <HiOutlinePencilAlt style={{ width:"20px", height:"20px" }} />
+                    </span>
+                    <span className="action-btn delete-btn" onClick={() => handledeleteusers(user._id)}>
+                      <MdDelete style={{ width:"20px", height:"20px" }} />
+                    </span>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -464,6 +574,63 @@ const getAddedBy = (product) => {
           </div>
         </div>
       )}
+
+      {/* CUSTOM USER PROFILE POPUP (AS PER DEMO) */}
+      {selectedUserProfile && (
+        <div className="popup-overlay">
+          <div className="user-profile-modal">
+            <span className="close-icon" onClick={() => setSelectedUserProfile(null)}>&times;</span>
+            <h2 style={{ fontSize: '28px', fontWeight: '700', marginBottom: '20px', color: 'var(--text-primary)' }}>Customer details</h2>
+            
+            <div className="user-profile-header-card">
+              <div className="user-profile-info">
+                <h3>{selectedUserProfile.name}</h3>
+                <p>Joined {selectedUserProfile.createdAt ? new Date(selectedUserProfile.createdAt).toLocaleDateString() : 'recently'}</p>
+              </div>
+            </div>
+
+            <div className="user-profile-address-card">
+              <h4 style={{ marginBottom: '15px', fontSize: '20px', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                Default Address <HiOutlinePencilAlt style={{ cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '18px' }} />
+              </h4>
+              
+              <div className="address-field">
+                <label>Address</label>
+                <input 
+                  type="text" 
+                  value={addressInput} 
+                  onChange={(e) => setAddressInput(e.target.value)}
+                  placeholder="Enter Address (e.g. Shatinon Mekalan, Vancouver)"
+                />
+              </div>
+
+              <div className="address-field">
+                <label>Email</label>
+                <p style={{ color: 'var(--primary-color)', fontSize: '15px', marginTop: '4px' }}>{selectedUserProfile.email}</p>
+              </div>
+
+              <div className="address-field">
+                <label>Phone</label>
+                <input 
+                  type="text" 
+                  value={phoneInput} 
+                  onChange={(e) => setPhoneInput(e.target.value)}
+                  placeholder="Enter Phone Number"
+                />
+              </div>
+
+              <button 
+                onClick={handleSaveProfileDetails}
+                style={{ marginTop: '20px' }}
+              >
+                Save Address & Details
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
     </div>
   </div>
 
@@ -473,49 +640,19 @@ const getAddedBy = (product) => {
           <div className="page-content">
             <h1 className="page-title">Products</h1>
           
-            {/* ADD FORM */}
-            <form onSubmit={ handleclick}>
-            <div className='product-form'>
-            <input type='text' placeholder='Product Name' value={productName} 
-            onChange={(e) => setProductName(e.target.value)}/>
-            <br/>
-            <input type="text" placeholder='Product Description' value={productDetails}
-            onChange={(e) => setProductDetails(e.target.value)}/>
-            <br/>
-            <label style={{ 
-              flex: 1, 
-              minWidth: '200px', 
-              cursor: 'pointer', 
-              padding: '12px 16px', 
-              border: '1px solid var(--border-color)', 
-              borderRadius: 'var(--radius-md)', 
-              backgroundColor: 'var(--bg-color)', 
-              color: 'var(--text-primary)', 
-              fontSize: '14px', 
-              margin: 0, 
-              display: 'flex', 
-              alignItems: 'center' 
-            }}>
-              <input type="file" accept='image/*' onChange={(e) => setProductImage(e.target.files[0])} style={{ display: 'none' }} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {productimage ? productimage.name : 'Choose Image File'}
-              </span>
-            </label>
-             <div className='click-me'>
-             <button type='submit' className='click'>Add</button>  
-             </div>
+            {/* USER FILTER */}
+            <div style={{ marginBottom: "20px" }}>
+              <select value={selectedUsers} 
+                onChange={(e) => {
+                  setSelectedUsers(e.target.value);
+                  fetchProductsByUser(e.target.value);
+                }}>
+                <option value="" className='optionclass'>Filter By Users</option>
+                {users.map((user) =>(
+                   <option key={user._id} value={user._id}>{user.name}</option>
+                ))}
+              </select>
             </div>
-             <select value={selectedUsers} 
-            onChange={(e) => {
-            setSelectedUsers(e.target.value),
-            fetchProductsByUser(e.target.value)
-            }}>
-             <option value="" className='optionclass'>Filter By Users</option>
-             {users.map((user) =>(
-                <option key={user._id} value={user._id}>{user.name}</option>
-             ))}
-             </select>
-            </form>
 
             {/* PRODUCT GRID */}
             <div className="product-grid">
@@ -528,6 +665,18 @@ const getAddedBy = (product) => {
                     <h3 className="product-card-title">{product.productName}</h3>
                     <p className="product-card-desc">{product.productDetails}</p>
                     
+                    {product.price && (
+                      <p className="product-card-price" 
+                      style={{ 
+                        fontWeight: 'bold', 
+                        fontSize: '16px', 
+                        marginBottom: '10px', 
+                        borderRadius : '3px',
+                        color: 'var(--text-primary)' }}>
+                        Price: ₹{product.price}
+                      </p>
+                    )}
+
                     <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '10px', fontStyle: 'italic' }}>
                       Added by: {getAddedBy(product)}
                     </p>
@@ -565,6 +714,13 @@ const getAddedBy = (product) => {
         placeholder="Product Details"
       />
 
+      <input
+        type="number"
+        value={productPrice}
+        onChange={(e) => setProductPrice(e.target.value)}
+        placeholder="Product Price"
+      />
+
       {/* Current Image */}
       {currentimage && (
         <p style={{ margin: "8px 0 5px 0", color: "#444", fontSize: "14px" }}>
@@ -590,10 +746,11 @@ const getAddedBy = (product) => {
           type="button"
           onClick={() => document.getElementById('fileInput').click()}
           style={{
-            padding: "10px 15px",
-            background: "#f0f0f0",
-            border: "1px solid #ccc",
-            borderRadius: "6px",
+            padding: "12px 16px",
+            background: "var(--bg-color)",
+            color: "var(--text-primary)",
+            border: "1px solid var(--border-color)",
+            borderRadius: "var(--radius-md)",
             cursor: "pointer",
             flex: 1
           }}
@@ -602,7 +759,7 @@ const getAddedBy = (product) => {
         </button>
 
         {productimage && (
-          <span style={{ color: "green", fontWeight: "bold", fontSize: "14px" }}>
+          <span style={{ color: "var(--success-color)", fontWeight: "bold", fontSize: "14px" }}>
             Selected: {productimage.name}
           </span>
         )}
@@ -627,6 +784,49 @@ const getAddedBy = (product) => {
   
 )}
     </div>
+        )}
+
+        {/* order page */}
+
+        {activeMenu === 'orders' && (
+          <div className="page-content">
+            <h1 className="page-title">Orders</h1>
+            
+            {orders.length === 0 ? (
+              <p>No orders found.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>CUSTOMER</th>
+                    <th>PAYMENT STATUS</th>
+                    <th>ADDRESS</th>
+                    <th>PHONE NUMBER</th>
+                    <th>DELIVERY TYPE</th>
+                    <th>DATE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((order) => (
+                    <tr key={order._id}>
+                      <td style={{ fontWeight: 'bold' }}>
+                        {order.customerName}
+                      </td>
+                      <td>
+                        <span style={{ backgroundColor: '#d4edda', color: '#155724', padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', display: 'inline-block' }}>
+                          {order.paymentStatus} ✔
+                        </span>
+                      </td>
+                      <td>{order.address}</td>
+                      <td>{order.phone}</td>
+                      <td>{order.deliveryType}</td>
+                      <td>{new Date(order.date).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: true })}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         )}
 
       </main>

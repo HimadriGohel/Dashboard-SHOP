@@ -31,6 +31,9 @@ function App() {
       
       <Route path="/product" element={<DashBoard />} />
 
+      <Route path="/addProduct" element={<DashBoard />} />
+      <Route path="/orders" element={<DashBoard />} />
+
       <Route path = "/activity" element={<DashBoard />} />
 
       <Route path="/user-dashboard" element={<DashBoard1 />} />
