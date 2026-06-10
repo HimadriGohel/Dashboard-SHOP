@@ -8,6 +8,8 @@ import {
   IoMoonOutline
 } from "react-icons/io5";
 
+import { FaCartShopping } from "react-icons/fa6";
+
 import "./App.css";
 
 
@@ -15,7 +17,9 @@ function Header({
   OpenSidebar,
   darkMode,
   setDarkMode,
-  setActiveMenu
+  setActiveMenu,
+  setIsCartOpen,
+  cartCount
 }) {
 
   const userData = sessionStorage.getItem("user");
@@ -24,6 +28,13 @@ function Header({
     userData
       ? JSON.parse(userData)
       : null;
+
+
+      const handlecardproduct = () =>{
+        if (setIsCartOpen) {
+          setIsCartOpen(true);
+        }
+      }
 
 
   return (
@@ -42,6 +53,28 @@ function Header({
 
       <div className="header-left"></div>
       <div className="header-right">
+
+        <div style={{ position: 'relative', cursor: 'pointer', display: 'flex', alignItems: 'center' }} onClick={handlecardproduct}>
+           <FaCartShopping className="icon_header" />
+           {cartCount > 0 && (
+             <span style={{ 
+              position: 'absolute', 
+              top: '-5px', 
+              right: '-5px', 
+              background: 'var(--primary-color)', 
+              color: 'white', 
+              borderRadius: '50%',
+               width: '18px', 
+               height: '18px',
+               display: 'flex', 
+               justifyContent: 'center',
+               alignItems: 'center', 
+                fontSize: '10px', 
+                fontWeight: 'bold' }}>
+               {cartCount}
+             </span>
+           )}
+        </div>
 
         {
           darkMode

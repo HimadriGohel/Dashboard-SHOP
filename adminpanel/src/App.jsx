@@ -10,16 +10,15 @@ import DashBoard1 from '../src/user-dashboard/DashBoard1'
 
 
 
+
 function App() {
 
   return (
 
-    
     <Routes>
 
       <Route path="/" element={<Login />} />
-
-
+      
       <Route path="/login" element={<Login />} />
 
       <Route path="/signup" element={<Signup />} />
@@ -31,6 +30,11 @@ function App() {
       <Route path="/users" element={<DashBoard />} />
       
       <Route path="/product" element={<DashBoard />} />
+
+      <Route path="/addProduct" element={<DashBoard />} />
+      <Route path="/orders" element={<DashBoard />} />
+
+      <Route path = "/activity" element={<DashBoard />} />
 
       <Route path="/user-dashboard" element={<DashBoard1 />} />
 

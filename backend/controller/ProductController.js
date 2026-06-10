@@ -8,11 +8,12 @@ exports.postproduct = async (req, res) => {
     // console.log("file:", req.file);
 
 
-    const { productName, productDetails, createdBy, userName } = req.body || {};
+    const { productName, productDetails, price, createdBy, userName } = req.body || {};
 
     const newProduct = await productmodel.create({
       productName,
       productDetails,
+      price,
       Productimage: req.file ? req.file.originalname : null,
       createdBy
     });
@@ -62,6 +63,7 @@ exports.updateproduct = async (req, res) => {
     const updateData = {
       productName: req.body.productName,
       productDetails: req.body.productDetails,
+      price: req.body.price,
     };
 
     // if image uploaded

@@ -23,6 +23,14 @@ const signupModel = new mongoose.Schema({
     
     resetTokenExpire:{
     type: Date
+     },
+     address: {
+       type: String,
+       default: ""
+     },
+     phone: {
+       type: String,
+       default: ""
      }
 });
 

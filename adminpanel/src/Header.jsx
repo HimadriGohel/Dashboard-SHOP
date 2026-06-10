@@ -1,13 +1,6 @@
-import {
-  BsFillBellFill,
-  BsPersonCircle,
-  BsJustify
-} from "react-icons/bs";
+import { BsFillBellFill, BsPersonCircle, BsJustify} from "react-icons/bs";
 
-import {
-  IoSunnyOutline,
-  IoMoonOutline
-} from "react-icons/io5";
+import { IoSunnyOutline, IoMoonOutline} from "react-icons/io5";
 
 import { MdDelete } from "react-icons/md";
 import "./App.css";
@@ -48,7 +41,6 @@ function Header({ OpenSidebar,darkMode,setDarkMode, setActiveMenu}) {
     }
   };
 
-
   const deleteNotification = async (id) => {
     try {
       await axios.delete(`http://localhost:1000/delete-notification/${id}`);
@@ -78,12 +70,7 @@ function Header({ OpenSidebar,darkMode,setDarkMode, setActiveMenu}) {
 
         <div className="bell-container">
           <BsFillBellFill className="icon" onClick={() =>setShowNotification(!showNotification)}/>
-          <span className="count1">
-            {
-              notification.filter(item =>!item.isRead).length
-            }
-          </span>
-
+          {notification.some(item => !item.isRead) && <span className="red-dot"></span>}
           {
             showNotification && (
               <div className="notification-sidebar-overlay" onClick={() => setShowNotification(false)}>
